@@ -138,6 +138,7 @@ private extension MathFormula {
 
         try string.validateStartingAndEndingCharacters()
         try string.validateNoInvalidConsecutiveOperators()
+        try string.validateNoImplicitMultiplication()
 
         switch evaluationState(validating: true) {
         case .isNumeric:
@@ -197,6 +198,42 @@ private extension String {
 
         if MathOperator.validationCases.map({ $0.rawValue }).contains(String(last)) {
             throw MathExpression.ValidationError.endsWithOperator(String(last))
+        }
+    }
+
+    // Rejects implicit multiplication such as `2(3+4)`, `(3+4)2` or `(1+2)(3+4)`, where a number sits
+    // directly next to a bracket (or two brackets touch) with no operator between them. Such a bracket
+    // would be evaluated first and its value string-concatenated with the adjacent digits, producing a
+    // silently wrong result.
+    //
+    // Only a number (or another bracket) adjacent to a bracket is flagged, NOT an arbitrary character:
+    // a `transformation` can give meaning to symbols placed next to brackets (for example an
+    // exponentiation transformation evaluating `a^(b+c)` or `(a+b)^c`), so `^(` and `)^` must remain
+    // valid. The scan is bracket-depth aware and defers to the structural bracket validation on
+    // unbalanced input (a stray closing bracket) rather than reporting a misleading missing operator.
+    func validateNoImplicitMultiplication() throws {
+        let opening = Character(MathBrackets.parenthesis.opening)
+        let closing = Character(MathBrackets.parenthesis.closing)
+        func concatenatesWith(_ character: Character, bracket: Character) -> Bool {
+            character.isNumber || character == "." || character == bracket
+        }
+
+        let characters = Array(self)
+        var depth = 0
+        for index in characters.indices {
+            let character = characters[index]
+            if character == opening {
+                if index > 0, concatenatesWith(characters[index - 1], bracket: closing) {
+                    throw MathExpression.ValidationError.missingOperator(String([characters[index - 1], character]))
+                }
+                depth += 1
+            } else if character == closing {
+                depth -= 1
+                guard depth >= 0 else { return }
+                if index < characters.count - 1, concatenatesWith(characters[index + 1], bracket: opening) {
+                    throw MathExpression.ValidationError.missingOperator(String([character, characters[index + 1]]))
+                }
+            }
         }
     }
 }

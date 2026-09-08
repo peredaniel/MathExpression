@@ -119,6 +119,7 @@ An expression is considered to be invalid if any of the following conditions is 
 * **Consecutive operators**: The are combinations of operators that simply don't make sense. More particularly, an expression will be considered invalid if it contains one or more of the following: `* *`, `* /`, `/ *`, `/ /`, `+ *`, `+ /`, `- *`, `- /`. Any other combination is valid: `+ +`, `+ -`, `- +` and `- -` will be converted to `+`, `-`, `-` and `+`, respectively, and the remaining ones `* +`, `/ +`, `* -`, `/ -` will be parsed with the second operator being a part of the number (or the result after evaluation) that follows the multiplicative operator, due to the order in which the parsing takes place.
 * **Starts with non-additive operator**: Any non-additive operator at the beginning of the expression will throw an error. That is, expressions starting with either `*` or `/`.
 * **Ends with operator:** Any expression whose latest character is an operator will throw an error.
+* **Missing operator (implicit multiplication)**: A number placed directly next to a bracket, or two brackets placed next to each other, with no operator in between, will throw an error. For example, `2(3 + 4)`, `(3 + 4)2` and `(1 + 2)(3 + 4)` are non-valid expressions: write the multiplication explicitly as `2 * (3 + 4)`, `(3 + 4) * 2` and `(1 + 2) * (3 + 4)` instead.
 
 As a general tip, the expression should make sense for a human.
 
