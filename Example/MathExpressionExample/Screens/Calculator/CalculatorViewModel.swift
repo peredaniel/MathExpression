@@ -102,7 +102,7 @@ private extension CalculatorViewModel {
             shouldClearNewCharactersOnNextTap = true
             clearButtonTitle = "AC"
         } catch {
-            errorMessage = error.validationMessage
+            errorMessage = error.message
         }
     }
 }

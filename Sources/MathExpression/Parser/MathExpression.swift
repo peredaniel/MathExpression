@@ -18,7 +18,7 @@ public struct MathExpression: Sendable {
     public init(
         _ string: String,
         transformation: @escaping @Sendable (String) -> Double = { Double($0) ?? .zero }
-    ) throws {
+    ) throws(ValidationError) {
         formula = try MathFormula(string, transformation: transformation)
     }
 

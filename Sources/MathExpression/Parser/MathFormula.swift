@@ -15,7 +15,7 @@ struct MathFormula: Sendable {
     init(
         _ string: String,
         transformation: @escaping @Sendable (String) -> Double = { Double($0) ?? .zero }
-    ) throws {
+    ) throws(MathExpression.ValidationError) {
         self.string = string.trimmingWhiteSpacesAndDoubleMathOperators()
         self.transformation = transformation
         try validate()
@@ -123,7 +123,7 @@ private extension MathFormula {
         string.contains(bracket.opening) || string.contains(bracket.closing)
     }
 
-    func getString(between bracket: MathBrackets) throws -> String {
+    func getString(between bracket: MathBrackets) throws(MathExpression.ValidationError) -> String {
         try String(string.map { $0 }.characters(between: bracket))
     }
 
@@ -131,7 +131,7 @@ private extension MathFormula {
         string.first == additiveOperator.character
     }
 
-    func validate() throws {
+    func validate() throws(MathExpression.ValidationError) {
         guard !string.isEmpty else {
             throw MathExpression.ValidationError.emptyExpression
         }
@@ -162,8 +162,8 @@ private extension MathFormula {
             )
 
         case .canApplyOperator(let mathOperator):
-            _ = try string.split(separator: mathOperator.character).map {
-                try MathFormula(String($0), transformation: transformation)
+            for operand in string.split(separator: mathOperator.character) {
+                _ = try MathFormula(String(operand), transformation: transformation)
             }
         case .canApplyTransformation:
             break
@@ -182,7 +182,7 @@ private extension String {
         return finalString
     }
 
-    func validateNoInvalidConsecutiveOperators() throws {
+    func validateNoInvalidConsecutiveOperators() throws(MathExpression.ValidationError) {
         for consecutiveOperators in MathOperator.invalidConsecutiveOperators {
             if let _ = range(of: consecutiveOperators) {
                 throw MathExpression.ValidationError.invalidConsecutiveOperators(consecutiveOperators)
@@ -190,7 +190,7 @@ private extension String {
         }
     }
 
-    func validateStartingAndEndingCharacters() throws {
+    func validateStartingAndEndingCharacters() throws(MathExpression.ValidationError) {
         guard let first = first, let last = last else { return }
         if MathOperator.multiplicativeOperators.map({ $0.rawValue }).contains(String(first)) {
             throw MathExpression.ValidationError.startsWithNonSumOrSubtractionOperator(String(first))
@@ -211,7 +211,7 @@ private extension String {
     // exponentiation transformation evaluating `a^(b+c)` or `(a+b)^c`), so `^(` and `)^` must remain
     // valid. The scan is bracket-depth aware and defers to the structural bracket validation on
     // unbalanced input (a stray closing bracket) rather than reporting a misleading missing operator.
-    func validateNoImplicitMultiplication() throws {
+    func validateNoImplicitMultiplication() throws(MathExpression.ValidationError) {
         let opening = Character(MathBrackets.parenthesis.opening)
         let closing = Character(MathBrackets.parenthesis.closing)
         func concatenatesWith(_ character: Character, bracket: Character) -> Bool {
@@ -239,7 +239,7 @@ private extension String {
 }
 
 private extension Array where Element == String.Element {
-    func characters(between brackets: MathBrackets) throws -> [Character] {
+    func characters(between brackets: MathBrackets) throws(MathExpression.ValidationError) -> [Character] {
         guard let initialIndex = lastIndex(of: Character(brackets.opening)) else {
             throw MathExpression.ValidationError.unevenOpeningClosingBracketNumber
         }

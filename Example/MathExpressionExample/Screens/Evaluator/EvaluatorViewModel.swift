@@ -37,7 +37,7 @@ final class EvaluatorViewModel {
             let mathExpression = try MathExpression(expression, transformation: transformation.function)
             outcome = .result(Formatter.mathExpression.string(from: NSNumber(value: mathExpression.evaluate())) ?? "")
         } catch {
-            outcome = .invalid(error.validationMessage)
+            outcome = .invalid(error.message)
         }
     }
 }

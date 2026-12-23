@@ -78,6 +78,21 @@ In addition, opening `(` and closing `)` parentheses are also reserved character
 
 You may have noticed that the `MathExpression` initializer may throw an error. Indeed, the initializer runs a validation process through the given String instance to ensure that it is computable, and throws an error if the validation fails.
 
+The initializer uses typed throws: it is declared `throws(MathExpression.ValidationError)`, so the error you catch is already a `ValidationError` and you can handle every case exhaustively, without casting:
+```swift
+do {
+    let expression = try MathExpression("2(3 + 4)")
+    print(expression.evaluate())
+} catch {
+    switch error {
+    case .missingOperator(let operands):
+        print("Missing an operator between \(operands)")
+    default:
+        print("Invalid expression: \(error)")
+    }
+}
+```
+
 An expression is considered to be invalid if any of the following conditions is fulfilled:
 
 * **Empty string**: The string is empty, that is, you try to initialize `MathExpression("")`.
