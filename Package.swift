@@ -10,6 +10,6 @@ let package = Package(
         .library(name: "MathExpression", targets: ["MathExpression"]),
     ],
     targets: [
-        .target(name: "MathExpression", path: "MathExpression/Source"),
+        .target(name: "MathExpression"),
     ]
 )
