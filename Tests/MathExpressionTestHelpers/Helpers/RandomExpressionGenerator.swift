@@ -102,6 +102,6 @@ package final class RandomExpressionGenerator {
             args.append(Int16.randomExcludingZero(using: &generator))
         }
 
-        return String(format: formula.key, args)
+        return String(format: formula.key, arguments: args)
     }
 }
