@@ -70,3 +70,6 @@ fastlane/screenshots/**/*.png
 fastlane/test_output
 
 .swiftpm/*
+
+# Benchmark baselines are machine-specific and large; keep them local
+Benchmarks/.benchmarkBaselines/

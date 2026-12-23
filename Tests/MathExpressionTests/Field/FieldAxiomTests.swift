@@ -1,14 +1,15 @@
 //  Copyright © 2019 Pedro Daniel Prieto Martínez. Distributed under MIT License.
 
+import Foundation
 @testable import MathExpression
 import MathExpressionTestHelpers
-import XCTest
+import Testing
 
-class FieldAxiomTests: XCTestCase {
+struct FieldAxiomTests {
     // We test the distributivity of product over the addition, since the remaining field axioms
     // are tested in 'AbelianAdditiveGroupAxiomsTests' and 'AbelianMultiplicativeGroupAxiomTests'.
 
-    func testLeftDistributivityOfProductOverAddition() throws {
+    @Test func leftDistributivityOfProductOverAddition() throws {
         let a = Int16.random()
         let b = Int16.random()
         let c = Int16.random()
@@ -17,11 +18,11 @@ class FieldAxiomTests: XCTestCase {
         let distributivityExpandedExpression = try MathExpression(String(format: Formula.FieldAxiomTests.distributivityExpanded, a, b, a, c))
         let expectedResult = Double(a) * Double(b) + Double(a) * Double(c)
 
-        XCTAssertEqual(distributivityFactoredExpression.evaluate(), distributivityExpandedExpression.evaluate())
-        XCTAssertEqual(distributivityFactoredExpression.evaluate(), expectedResult)
+        #expect(distributivityFactoredExpression.evaluate() == distributivityExpandedExpression.evaluate())
+        #expect(distributivityFactoredExpression.evaluate() == expectedResult)
     }
 
-    func testRightDistributivityOfProductOverAddition() throws {
+    @Test func rightDistributivityOfProductOverAddition() throws {
         let a = Int16.random()
         let b = Int16.random()
         let c = Int16.random()
@@ -30,7 +31,7 @@ class FieldAxiomTests: XCTestCase {
         let distributivityExpandedExpression = try MathExpression(String(format: Formula.FieldAxiomTests.distributivityExpanded, a, c, b, c))
         let expectedResult = Double(a) * Double(c) + Double(b) * Double(c)
 
-        XCTAssertEqual(distributivityFactoredExpression.evaluate(), distributivityExpandedExpression.evaluate())
-        XCTAssertEqual(distributivityFactoredExpression.evaluate(), expectedResult)
+        #expect(distributivityFactoredExpression.evaluate() == distributivityExpandedExpression.evaluate())
+        #expect(distributivityFactoredExpression.evaluate() == expectedResult)
     }
 }

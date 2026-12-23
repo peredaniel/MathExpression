@@ -23,10 +23,6 @@ let package = Package(
         .testTarget(
             name: "MathExpressionTests",
             dependencies: ["MathExpression", "MathExpressionTestHelpers"]
-        ),
-        .testTarget(
-            name: "MathExpressionPerformanceTests",
-            dependencies: ["MathExpression", "MathExpressionTestHelpers"]
         )
     ],
     swiftLanguageModes: [.v6]
