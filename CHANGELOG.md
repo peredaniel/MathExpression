@@ -14,7 +14,7 @@
   * Tabs and line breaks were not treated as whitespace: `1\t+ 2` returned `2`.
   * `_` was reserved for internal use, so operands containing it, such as `ab_cd`, were evaluated as negative numbers.
   * Divisions and subtractions are now evaluated strictly from left to right (`a / b / c` as `(a / b) / c`, not `a / (b * c)`), which matches Swift and can change the last digit of a result.
-* Errors report where the problem is: `ValidationError.range` is the part of the input that causes it, ready to highlight. `ValidationError` also has a user-facing `message` and conforms to `LocalizedError`.
+* Errors report where the problem is: `ValidationError.range` is the part of the input that causes it, ready to highlight. `ValidationError` also has a user-facing `message`, conforms to `LocalizedError`, and prints readably, as in `missingOperator("2("): An operator is missing between “2” and “(”.`
 * Foundation is only used for the `LocalizedError` conformance. On Linux, the library uses the smaller FoundationEssentials.
 * Moved to the standard package layout (`Sources/`, `Tests/`).
 * Migrated the unit tests to Swift Testing, and added property-based tests that check thousands of generated expressions against an independently computed value.
