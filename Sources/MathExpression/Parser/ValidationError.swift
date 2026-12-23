@@ -14,7 +14,7 @@ extension MathExpression {
     ///     print(input[error.range])   // 2(
     /// }
     /// ```
-    public struct ValidationError: Error, Sendable, Equatable {
+    public struct ValidationError: Error, Sendable, Equatable, CustomStringConvertible {
         /// The kinds of problem that make a string invalid.
         public enum Reason: Sendable, Equatable {
             /// The expression, or a pair of parentheses, contains nothing.
@@ -81,6 +81,12 @@ extension MathExpression {
                 let (first, second) = Self.split(characters)
                 return "An operator is missing between “\(first)” and “\(second)”."
             }
+        }
+
+        /// The reason followed by the message, such as `missingOperator("2("): An operator is missing between
+        /// “2” and “(”.`, for logs and debugging.
+        public var description: String {
+            "\(reason): \(message)"
         }
 
         private static func split(_ pair: String) -> (String, String) {

@@ -57,4 +57,18 @@ struct ErrorPositionTests {
         #expect(error.errorDescription == message)
         #expect(error.localizedDescription == message)
     }
+
+    /// Printing the error, directly or as `any Error`, shows the reason and the message.
+    @Test(arguments: [
+        ("2(3 + 4)", #"missingOperator("2("): An operator is missing between “2” and “(”."#),
+        ("", "emptyExpression: There is nothing to evaluate."),
+        ("2 + * 3", #"invalidConsecutiveOperators("+*"): “*” can't follow “+”."#)
+    ])
+    func descriptionShowsReasonAndMessage(input: String, description: String) throws {
+        let error = try #require(validationError(input))
+        let anyError: any Error = error
+        #expect("\(error)" == description)
+        #expect(String(describing: anyError) == description)
+        #expect(String(reflecting: error) == description)
+    }
 }

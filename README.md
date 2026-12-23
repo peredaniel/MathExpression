@@ -96,7 +96,7 @@ You may have noticed that the `MathExpression` initializer may throw an error. I
 The initializer uses typed throws: it is declared `throws(MathExpression.ValidationError)`, so the error you catch is already a `ValidationError`, without casting. It tells you:
 * **Why** the expression is invalid: `reason`, an enum you can switch over exhaustively.
 * **Where**: `range`, the part of the input that causes the problem, as `String.Index`es into the string you passed in. Use it to highlight the problem, as the example app's evaluator does.
-* **A message** for users: `message`, in English. `ValidationError` also conforms to `LocalizedError`, so `localizedDescription` returns the same text.
+* **A message** for users: `message`, in English. `ValidationError` also conforms to `LocalizedError`, so `localizedDescription` returns the same text. For logs, `print(error)` shows the reason and the message: `missingOperator("2("): An operator is missing between “2” and “(”.`
 
 ```swift
 let input = "2(3 + 4)"
