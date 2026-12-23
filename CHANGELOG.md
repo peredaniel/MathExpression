@@ -1,3 +1,23 @@
+### 2.0.0
+
+* Swift Package Manager is now the only supported dependency manager. Versions up to 1.3.0 remain available on CocoaPods.
+* Adopted Swift 6 (`swift-tools-version` 6.0, Swift 6 language mode).
+* Minimum platforms are now iOS 15.0, macOS 12.0, tvOS 15.0, watchOS 9.0 and visionOS 1.0. Added watchOS and visionOS support.
+* `MathExpression` and `MathExpression.ValidationError` are now `Sendable`.
+* Expressions with implicit multiplication, such as `2(3 + 4)`, `(3 + 4)2` or `(1 + 2)(3 + 4)`, are now rejected. Previously they were silently evaluated by concatenating digits (`2(3 + 4)` returned `27`). Thanks to [@hoangtaiki](https://github.com/hoangtaiki).
+* Moved to the standard package layout (`Sources/`, `Tests/`).
+* Migrated the unit tests to Swift Testing.
+* Replaced the performance tests with a separate `Benchmarks` package built on [Benchmark](https://github.com/ordo-one/benchmark).
+* Added GitHub Actions CI.
+* Rebuilt the example app with modern SwiftUI (Observation, `NavigationStack`), Swift 6 and iOS 17, in its own Xcode project under `Example/`.
+
+#### Breaking changes
+
+* Removed CocoaPods (`MathExpression.podspec`) and Carthage support (the Xcode project and its shared framework schemes).
+* The `transformation` parameter of `MathExpression.init(_:transformation:)` is now `@escaping @Sendable (String) -> Double`. Closure literals passed inline keep working as long as they only capture `Sendable` values (in Swift 5 language mode, violations are warnings rather than errors); transformations stored in a property must be declared `@Sendable`, for example `let transformation: @Sendable (String) -> Double = { ... }`.
+* Added the `MathExpression.ValidationError.missingOperator(String)` case. Exhaustive `switch` statements over `ValidationError` need to handle it.
+* Raised minimum Swift version to 6.0 and minimum platform versions as listed above.
+
 ### 1.3.0
 
 * Bumped minimum Xcode version to 13.0+.

@@ -1,31 +1,12 @@
 In this documentation we provide a step-by-step installation guide, with screenshots and further details than the [general documentation](../README.md). Because no one starts app development by knowing how to do everything!
 
-We don't include step-by-step guide for Carthage since most developers using this package manager (usually do already know how to solve issues. In case you encounter an issue with Carthage, please open an Issue here in GitHub and we'll take a look.
-
-## Using Cocoapods
-
-First you need to install Cocoapods using the terminal, create a `Podfile` inside your project and declare the module. Your Podfile should look like this:
-
-```ruby
-# Uncomment the next line to define a global platform for your project
-platform :ios, '14.0'
-source 'https://cdn.cocoapods.org/'
-
-# Comment the next line if you don't want to use dynamic frameworks
-use_frameworks!
-
-target 'MyProject' do
-  pod 'MathExpression'
-end
-```
-
-Maybe specifying a version. Then you execute `pod install --repo-update` on the project root folder (where the Podfile is located). If everything goes right (no error), from now on you must use the `MyProject.xcworkspace` file to open your project instead of the `MyProject.xcodeproj` (in Finder, it's the one with the white icon instead of the one with the blue icon). This is due to the management from Cocoapods. If you open the `xcodeproj` file you'll have an empty `Pods` folder.
+Since version 2.0.0, Swift Package Manager is the only supported dependency manager. If you need CocoaPods, version 1.3.0 is still available on CocoaPods trunk.
 
 ## Swift Package Manager
 
-Since Xcode 11, Swift Package Manager is embedded into Xcode, so we strongly recommend using the Xcode interface to add packages. It's just a few steps:
+Swift Package Manager is embedded into Xcode, so we strongly recommend using the Xcode interface to add packages. It's just a few steps (the screenshots are from an older Xcode version, but the flow is the same):
 1. Open your project on Xcode.
-2. Open `File` in the top menu, then `Add Packages...`, and you'll see a screen like this:
+2. Open `File` in the top menu, then `Add Package Dependencies...`, and you'll see a screen like this:
 
 ![Captura de Pantalla 2022-03-30 a las 8 42 19](https://user-images.githubusercontent.com/40358007/160768235-b9acb1b5-256a-4cf2-ad74-a9b68d3ac267.png)
 
@@ -50,7 +31,7 @@ From then, you can use `import MathExpression` in any Swift file belonging to th
 
 ### Manual installation
 
-Clone this repository into your hard-drive, or download it as a ZIP file and uncompress it. Then drag and drop the `Sources` folder into any group inside your Project **in Xcode**. The following screen should appears:
+Clone this repository into your hard-drive, or download it as a ZIP file and uncompress it. Then drag and drop the `Sources/MathExpression` folder into any group inside your Project **in Xcode**. The following screen should appears:
 
 ![Captura de Pantalla 2022-03-30 a las 8 53 21](https://user-images.githubusercontent.com/40358007/160769769-581abf5a-9a80-4f66-bab7-c5278260cfeb.png)
 
