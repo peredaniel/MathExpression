@@ -27,7 +27,7 @@ indirect enum ExpressionTree {
     }
 
     static let variables: [String: Double] = [
-        "x": 2, "y": -3.5, "rate": 0.07, "n_1": 12, "big": 1e300, "tiny": 5e-324, "zero": 0
+        "x": 2, "y": -3.5, "rate": 0.07, "n_1": 12, "big": 1e300, "tiny": .leastNonzeroMagnitude, "zero": 0
     ]
 
     /// Returns the value of an operand the way the tests' transformation does.
