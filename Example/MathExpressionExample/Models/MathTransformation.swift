@@ -1,11 +1,13 @@
 //  Copyright © 2022 Pedro Daniel Prieto Martínez. Distributed under MIT License.
 
-enum MathTransformation: CaseIterable {
+enum MathTransformation: CaseIterable, Identifiable {
     case numericValueOrZero
     case count
     case factorial
 
-    var function: (String) -> Double {
+    var id: Self { self }
+
+    var function: @Sendable (String) -> Double {
         switch self {
         case .count:
             return { Double($0.count) }

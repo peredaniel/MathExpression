@@ -3,7 +3,7 @@
 import SwiftUI
 
 struct CalculatorView: View {
-    @StateObject var viewModel: CalculatorViewModel = .init()
+    @State private var viewModel = CalculatorViewModel()
 
     var body: some View {
         VStack(alignment: .trailing, spacing: 16) {
@@ -12,28 +12,26 @@ struct CalculatorView: View {
                 .padding(.top, 24)
             Text(viewModel.operationResult)
                 .font(.largeTitle)
+                .contentTransition(.numericText())
             Spacer()
-            CalculatorKeyboardView(
-                clearButtonTitle: $viewModel.clearButtonTitle,
-                lastKeyTapped: $viewModel.lastKeyTapped
-            )
+            CalculatorKeyboardView(clearButtonTitle: viewModel.clearButtonTitle) { key in
+                viewModel.keyTapped(key)
+            }
         }
         .padding(.horizontal)
         .padding(.vertical, 24)
         .navigationTitle("Calculator")
         .navigationBarTitleDisplayMode(.inline)
-        .alert("Validation error", isPresented: $viewModel.shouldShowError) {
-            Button("Ok") {
-                viewModel.reset()
-            }
+        .alert("Validation error", isPresented: $viewModel.isShowingError) {
+            Button("Ok", role: .cancel) {}
         } message: {
-            Text(viewModel.operationError?.description ?? "")
+            Text(viewModel.errorMessage ?? "")
         }
     }
 }
 
-struct CalculatorView_Previews: PreviewProvider {
-    static var previews: some View {
+#Preview {
+    NavigationStack {
         CalculatorView()
     }
 }

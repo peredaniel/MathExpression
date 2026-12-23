@@ -2,32 +2,38 @@
 
 import Foundation
 import MathExpression
+import Observation
 
-class CalculatorViewModel: ObservableObject {
-    @Published var operationResult: String = "0"
-    @Published var shouldShowError: Bool = false
-    @Published var expression: String = ""
-    @Published var clearButtonTitle: String = "AC"
-    @Published var lastKeyTapped: String? {
-        didSet { parseLastKeyTapped(lastKeyTapped) }
-    }
+@MainActor
+@Observable
+final class CalculatorViewModel {
+    private(set) var operationResult: String = "0"
+    private(set) var expression: String = ""
+    private(set) var clearButtonTitle: String = "AC"
+    private(set) var errorMessage: String?
 
-    private(set) var operationError: ValidationError?
     private var shouldClearNewCharactersOnNextTap: Bool = true
 
+    var isShowingError: Bool {
+        get { errorMessage != nil }
+        set { if !newValue { reset() } }
+    }
+
+    func keyTapped(_ key: String) {
+        parseKeyTapped(key)
+    }
+
     func reset() {
-        shouldShowError = false
         expression = ""
         operationResult = "0"
-        operationError = nil
+        errorMessage = nil
         clearButtonTitle = "AC"
         shouldClearNewCharactersOnNextTap = true
-        lastKeyTapped = nil
     }
 }
 
 private extension CalculatorViewModel {
-    func parseLastKeyTapped(_ value: String?) {
+    func parseKeyTapped(_ value: String) {
         switch value {
         case "=":
             if !expression.isEmpty, expression.last != ")" {
@@ -43,13 +49,13 @@ private extension CalculatorViewModel {
             }
         case "0", "1", "2", "3", "4", "5", "6", "7", "8", "9":
             if operationResult == "0" || shouldClearNewCharactersOnNextTap {
-                operationResult = value ?? ""
+                operationResult = value
                 clearButtonTitle = "C"
                 shouldClearNewCharactersOnNextTap = false
             } else if expression.last == "=" {
                 expression = ""
             } else {
-                operationResult += (value ?? "")
+                operationResult += value
             }
         case "+", "-", "*", "/":
             if shouldClearNewCharactersOnNextTap {
@@ -80,8 +86,7 @@ private extension CalculatorViewModel {
         }
     }
 
-    func updateExpression(_ newCharacters: String?) {
-        guard let newCharacters = newCharacters else { return }
+    func updateExpression(_ newCharacters: String) {
         if !expression.isEmpty, expression.last != "(", newCharacters != ")" {
             expression += " \(newCharacters)"
         } else {
@@ -98,26 +103,7 @@ private extension CalculatorViewModel {
             shouldClearNewCharactersOnNextTap = true
             clearButtonTitle = "AC"
         } catch {
-            guard let error = error as? MathExpression.ValidationError else {
-                fatalError("[CalculatorViewModel] Expression \(expression) returned unknown error during validation!")
-            }
-            switch error {
-            case .emptyExpression:
-                operationError = ValidationError("The expression is empty!")
-            case .misplacedBrackets:
-                operationError = ValidationError("There is a bracket out of place.")
-            case .unevenOpeningClosingBracketNumber:
-                operationError = ValidationError("The number of opening and closing brackets is uneven!")
-            case .invalidConsecutiveOperators(let value):
-                operationError = ValidationError("The combination of operators \(value) is not valid.")
-            case .startsWithNonSumOrSubtractionOperator(let value):
-                operationError = ValidationError("The expression can not start with the \(value) operator.")
-            case .endsWithOperator(let value):
-                operationError = ValidationError("The expression can not end with the \(value) operator.")
-            case .missingOperator(let value):
-                operationError = ValidationError("An operator is missing near \(value).")
-            }
-            shouldShowError = true
+            errorMessage = error.validationMessage
         }
     }
 }
