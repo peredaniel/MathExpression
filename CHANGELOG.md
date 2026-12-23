@@ -14,8 +14,8 @@
   * Tabs and line breaks were not treated as whitespace: `1\t+ 2` returned `2`.
   * `_` was reserved for internal use, so operands containing it, such as `ab_cd`, were evaluated as negative numbers.
   * Divisions and subtractions are now evaluated strictly from left to right (`a / b / c` as `(a / b) / c`, not `a / (b * c)`), which matches Swift and can change the last digit of a result.
-* `ValidationError` is now `Equatable`.
-* The library no longer depends on Foundation.
+* Errors report where the problem is: `ValidationError.range` is the part of the input that causes it, ready to highlight. `ValidationError` also has a user-facing `message` and conforms to `LocalizedError`.
+* Foundation is only used for the `LocalizedError` conformance. On Linux, the library uses the smaller FoundationEssentials.
 * Moved to the standard package layout (`Sources/`, `Tests/`).
 * Migrated the unit tests to Swift Testing, and added property-based tests that check thousands of generated expressions against an independently computed value.
 * Added DocC documentation, hosted on the Swift Package Index, with doc comments for the whole public API.
@@ -28,7 +28,8 @@
 * Removed CocoaPods (`MathExpression.podspec`) and Carthage support (the Xcode project and its shared framework schemes).
 * The `transformation` parameter of `MathExpression.init(_:transformation:)` is now `@escaping @Sendable (String) -> Double`. Closure literals passed inline keep working as long as they only capture `Sendable` values (in Swift 5 language mode, violations are warnings rather than errors); transformations stored in a property must be declared `@Sendable`, for example `let transformation: @Sendable (String) -> Double = { ... }`.
 * `MathExpression.init(_:transformation:)` now throws `MathExpression.ValidationError` instead of `any Error`. Existing code keeps compiling: `try?`, `try!`, generic `catch` clauses and untyped callers work as before, and `catch let error as MathExpression.ValidationError` only produces an "'as' test is always true" warning (drop the cast to silence it).
-* Added the `MathExpression.ValidationError.missingOperator(String)` case. Exhaustive `switch` statements over `ValidationError` need to handle it.
+* `MathExpression.ValidationError` is now a struct instead of an enum. Its former cases are in `ValidationError.Reason`, unchanged; the error has `reason`, `range` and `message` properties, and is `Equatable`. Switch over `error.reason` instead of `error`: `switch error { case .emptyExpression: ... }` becomes `switch error.reason { case .emptyExpression: ... }`. Code that only uses `try?`, `try!` or a generic `catch` is unaffected.
+* Added the `MathExpression.ValidationError.Reason.missingOperator(String)` case. Exhaustive `switch` statements over the reason need to handle it.
 * Raised minimum Swift version to 6.0 and minimum platform versions as listed above.
 * Some invalid expressions throw a different `ValidationError` case:
   * An opening bracket that is never closed, as in `(1 + 2`, now throws `unevenOpeningClosingBracketNumber`, as documented, instead of `misplacedBrackets`.
@@ -36,7 +37,6 @@
   * The operators in `endsWithOperator` and `invalidConsecutiveOperators` are the ones in the expression. 1.x combined consecutive signs first, so `10 - -` reported `+`.
 * The transformation now receives operands that `Double(_:)` would accept but that are not decimal literals, such as `inf`, `nan` or `0x10`. The default transformation still evaluates them as before.
 * Values of parenthesized parts spliced into an operand are written in Swift's shortest round-trip form, such as `1e-20` or `0.1`. Whole numbers are still written without a fractional part.
-* `import MathExpression` no longer makes Foundation's APIs visible in files that don't `import Foundation` themselves.
 
 ### 1.3.0
 

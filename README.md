@@ -23,7 +23,7 @@ The API reference and guides on expression syntax, validation and transformation
 | 1.1.0 - 1.2.0   | Xcode 10.0+<br>Swift 4.2+<br>iOS 10.0+, tvOS 10.0+, macOS 10.10+                              |
 | 1.0.0 and 1.0.1 | Xcode 10.0+<br>Swift 4.2+<br>iOS 10.0+                                                        |
 
-Starting on version 2.0.0 the minimum platform versions are the lowest ones supported by current Xcode releases: the library itself only relies on Foundation. Version 2.0.0 also drops CocoaPods and Carthage support: Swift Package Manager is the only supported dependency manager. Versions up to 1.3.0 remain available on CocoaPods trunk.
+Starting on version 2.0.0 the minimum platform versions are the lowest ones supported by current Xcode releases: the library itself only relies on the Swift standard library, and on Foundation for `LocalizedError`. Version 2.0.0 also drops CocoaPods and Carthage support: Swift Package Manager is the only supported dependency manager. Versions up to 1.3.0 remain available on CocoaPods trunk.
 
 ## Installation
 
@@ -83,30 +83,38 @@ Numbers are written as decimal literals: `12`, `0.5`, `.5`, and exponent notatio
 
 You may have noticed that the `MathExpression` initializer may throw an error. Indeed, the initializer runs a validation process through the given String instance to ensure that it is computable, and throws an error if the validation fails.
 
-The initializer uses typed throws: it is declared `throws(MathExpression.ValidationError)`, so the error you catch is already a `ValidationError` and you can handle every case exhaustively, without casting:
+The initializer uses typed throws: it is declared `throws(MathExpression.ValidationError)`, so the error you catch is already a `ValidationError`, without casting. It tells you:
+* **Why** the expression is invalid: `reason`, an enum you can switch over exhaustively.
+* **Where**: `range`, the part of the input that causes the problem, as `String.Index`es into the string you passed in. Use it to highlight the problem, as the example app's evaluator does.
+* **A message** for users: `message`, in English. `ValidationError` also conforms to `LocalizedError`, so `localizedDescription` returns the same text.
+
 ```swift
+let input = "2(3 + 4)"
 do {
-    let expression = try MathExpression("2(3 + 4)")
+    let expression = try MathExpression(input)
     print(expression.evaluate())
 } catch {
-    switch error {
-    case .missingOperator(let operands):
-        print("Missing an operator between \(operands)")
+    print(error.message)        // An operator is missing between “2” and “(”.
+    print(input[error.range])   // 2(
+
+    switch error.reason {
+    case .missingOperator(let characters):
+        print("Missing an operator in \(characters)")
     default:
-        print("Invalid expression: \(error)")
+        print("Invalid expression")
     }
 }
 ```
 
-An expression is considered to be invalid if any of the following conditions is fulfilled:
+An expression is considered to be invalid if any of the following conditions is fulfilled. The `range` of the error covers the part shown in parentheses:
 
-* **Empty expression** (`emptyExpression`): The string is empty or only contains whitespace, or a pair of parentheses contains nothing. For example, `""` or `1 + ()`.
-* **Uneven number of opening/closing brackets** (`unevenOpeningClosingBracketNumber`): There are more opening brackets than closing ones, or vice versa. For example, `(a + b` or `(a + b))`.
-* **Misplaced brackets** (`misplacedBrackets`): There is both a closing bracket without an opening one before it and an opening bracket without a closing one after it. For example, `) x + (y * 3`.
-* **Consecutive operators** (`invalidConsecutiveOperators`): Combinations of operators that simply don't make sense: `* *`, `* /`, `/ *`, `/ /`, `+ *`, `+ /`, `- *` and `- /`. Any other combination is valid, because the second operator is a sign: `+ +`, `+ -`, `- +`, `- -`, `* +`, `* -`, `/ +` and `/ -`.
-* **Starts with non-additive operator** (`startsWithNonSumOrSubtractionOperator`): The expression, or a parenthesized part of it, starts with `*` or `/`. For example, `* 2` or `(/ x * y)`.
-* **Ends with operator** (`endsWithOperator`): The expression, or a parenthesized part of it, ends with an operator. For example, `2 +` or `(a + b +)`.
-* **Missing operator (implicit multiplication)** (`missingOperator`): A number placed directly next to a bracket, or two brackets placed next to each other, with no operator in between. For example, `2(3 + 4)`, `(3 + 4)2` and `(1 + 2)(3 + 4)` are non-valid expressions: write the multiplication explicitly as `2 * (3 + 4)`, `(3 + 4) * 2` and `(1 + 2) * (3 + 4)` instead.
+* **Empty expression** (`emptyExpression`): The string is empty or only contains whitespace, or a pair of parentheses contains nothing (the empty parentheses, or the whole input). For example, `""` or `1 + ()`.
+* **Uneven number of opening/closing brackets** (`unevenOpeningClosingBracketNumber`): There are more opening brackets than closing ones, or vice versa (the first bracket without a partner). For example, `(a + b` or `(a + b))`.
+* **Misplaced brackets** (`misplacedBrackets`): There is both a closing bracket without an opening one before it and an opening bracket without a closing one after it (the first closing bracket without a partner). For example, `) x + (y * 3`.
+* **Consecutive operators** (`invalidConsecutiveOperators`): Combinations of operators that simply don't make sense (both operators): `* *`, `* /`, `/ *`, `/ /`, `+ *`, `+ /`, `- *` and `- /`. Any other combination is valid, because the second operator is a sign: `+ +`, `+ -`, `- +`, `- -`, `* +`, `* -`, `/ +` and `/ -`.
+* **Starts with non-additive operator** (`startsWithNonSumOrSubtractionOperator`): The expression, or a parenthesized part of it, starts with `*` or `/` (the operator). For example, `* 2` or `(/ x * y)`.
+* **Ends with operator** (`endsWithOperator`): The expression, or a parenthesized part of it, ends with an operator (the operator). For example, `2 +` or `(a + b +)`.
+* **Missing operator (implicit multiplication)** (`missingOperator`): A number placed directly next to a bracket, or two brackets placed next to each other, with no operator in between (the two characters). For example, `2(3 + 4)`, `(3 + 4)2` and `(1 + 2)(3 + 4)` are non-valid expressions: write the multiplication explicitly as `2 * (3 + 4)`, `(3 + 4) * 2` and `(1 + 2) * (3 + 4)` instead.
 
 Brackets are checked first. Otherwise, the expression is read from left to right and the first problem found is reported.
 

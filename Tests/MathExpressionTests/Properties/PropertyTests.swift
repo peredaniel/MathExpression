@@ -51,6 +51,39 @@ struct PropertyTests {
         #expect(accepted > 0)
     }
 
+    /// For arbitrary invalid strings, the error's range lies within the input and highlights what its reason names.
+    @Test(arguments: seeds)
+    func errorRangesPointAtTheProblem(seed: UInt64) {
+        let alphabet = Array("0123456789.+-*/()() xy\t")
+        var generator = SeededRandomNumberGenerator(seed: seed)
+        var rejected = 0
+        for _ in 0..<Self.expressionsPerSeed {
+            let length = Int.random(in: 0...30, using: &generator)
+            let input = String((0..<length).map { _ in alphabet.randomElement(using: &generator)! })
+            guard let error = validationError(input) else { continue }
+            rejected += 1
+
+            guard error.range.lowerBound >= input.startIndex, error.range.upperBound <= input.endIndex else {
+                Issue.record("\(input.debugDescription): range out of bounds")
+                continue
+            }
+            let highlighted = String(input[error.range].filter { !$0.isWhitespace })
+            let expected: Set<String> = switch error.reason {
+            case .emptyExpression: input.allSatisfy(\.isWhitespace) ? [""] : ["()"]
+            case .misplacedBrackets: [")"]
+            case .unevenOpeningClosingBracketNumber: ["(", ")"]
+            case .invalidConsecutiveOperators(let text), .startsWithNonSumOrSubtractionOperator(let text),
+                 .endsWithOperator(let text), .missingOperator(let text): [text]
+            }
+            #expect(expected.contains(highlighted), "\(input.debugDescription): \(error.reason) highlights \(highlighted)")
+            // Only an input that is nothing but whitespace is highlighted with whitespace at its edges.
+            if !input.allSatisfy(\.isWhitespace), let first = input[error.range].first, let last = input[error.range].last {
+                #expect(!first.isWhitespace && !last.isWhitespace, "\(input.debugDescription): range has outer whitespace")
+            }
+        }
+        #expect(rejected > 0)
+    }
+
     /// Wrapping a valid expression in brackets, or adding whitespace around it, never changes its value.
     @Test(arguments: seeds)
     func bracketsAndWhitespaceDoNotChangeTheValue(seed: UInt64) throws {

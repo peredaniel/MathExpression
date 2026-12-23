@@ -37,7 +37,7 @@ struct ParsingTests {
     }
 
     @Test(arguments: [
-        ("(1 + 2", MathExpression.ValidationError.unevenOpeningClosingBracketNumber),
+        ("(1 + 2", MathExpression.ValidationError.Reason.unevenOpeningClosingBracketNumber),
         ("((1 + 2)", .unevenOpeningClosingBracketNumber),
         ("(1 + 2))", .unevenOpeningClosingBracketNumber),
         (")1 + 2(", .misplacedBrackets),
@@ -46,8 +46,8 @@ struct ParsingTests {
         ("1 + ()", .emptyExpression),
         (" \t\n", .emptyExpression)
     ])
-    func rejectsMalformedInput(input: String, expected: MathExpression.ValidationError) {
-        #expect(throws: expected) { try MathExpression(input) }
+    func rejectsMalformedInput(input: String, expected: MathExpression.ValidationError.Reason) {
+        #expect(validationError(input)?.reason == expected)
     }
 
     /// The transformation receives the operand without whitespace, with each parenthesized part replaced by its
