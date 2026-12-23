@@ -86,3 +86,18 @@ jobs:
             -scheme MathExpressionExample \
             -destination "generic/platform=iOS Simulator" \
             CODE_SIGNING_ALLOWED=NO
+
+  build-docs:
+    name: Build documentation
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+      - name: Build documentation
+        run: |
+          xcodebuild docbuild \
+            -scheme MathExpression \
+            -destination "generic/platform=macOS" \
+            OTHER_DOCC_FLAGS="--warnings-as-errors"

@@ -10,6 +10,10 @@ MathExpression is a Swift library that provides an API to parse and evaluate ari
 
 Furthermore, the initializer admits an additional optional parameter called `transformation`, which is a block taking a `String` instance and returning a `Double`. This provides a great deal of flexibility when creating custom expression, since we can pass in non-numerical strings that can be evaluated using the transformation.
 
+## Documentation
+
+The API reference and guides on expression syntax, validation and transformations are on the [Swift Package Index](https://swiftpackageindex.com/peredaniel/MathExpression/documentation/mathexpression). They're built from the DocC catalog in [`Sources/MathExpression/MathExpression.docc`](Sources/MathExpression/MathExpression.docc). To browse them locally, choose **Product › Build Documentation** in Xcode.
+
 ## Requirements
 
 | Version         | Requirements                                                                                  |
@@ -199,7 +203,7 @@ swift build
 swift test
 ```
 
-Tests use [Swift Testing](https://developer.apple.com/documentation/testing). Running them from the command line requires Xcode to be the active developer directory (`xcode-select -s /Applications/Xcode.app`), not just the Command Line Tools.
+Tests use [Swift Testing](https://developer.apple.com/documentation/testing). Besides the unit tests, `PropertyTests` generates thousands of random expressions from fixed seeds and checks each against a value computed independently of the parser, and checks that arbitrary input never crashes. Running them from the command line requires Xcode to be the active developer directory (`xcode-select -s /Applications/Xcode.app`), not just the Command Line Tools.
 
 ### Code styling guide and formatter
 
