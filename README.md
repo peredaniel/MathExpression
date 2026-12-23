@@ -14,6 +14,16 @@ Furthermore, the initializer admits an additional optional parameter called `tra
 
 The API reference and guides on expression syntax, validation and transformations are on the [Swift Package Index](https://swiftpackageindex.com/peredaniel/MathExpression/documentation/mathexpression). They're built from the DocC catalog in [`Sources/MathExpression/MathExpression.docc`](Sources/MathExpression/MathExpression.docc). To browse them locally, choose **Product › Build Documentation** in Xcode.
 
+## Migrating from 1.x
+
+Version 2.0 has breaking changes. Most apps only need a few mechanical edits:
+* **Install with Swift Package Manager**, on Xcode 16 or later. CocoaPods and Carthage are no longer supported.
+* **`ValidationError` is a struct**: switch over `error.reason` instead of `error`. Its cases are unchanged, plus the new `missingOperator`.
+* **Stored transformations must be `@Sendable`.**
+* **Some results change**, because the new parser fixes expressions that 1.x evaluated wrongly, such as `2 * +3`.
+
+The [migration guide](Documentation/MIGRATION_GUIDE.md) covers every change, with before-and-after code.
+
 ## Requirements
 
 | Version         | Requirements                                                                                  |
