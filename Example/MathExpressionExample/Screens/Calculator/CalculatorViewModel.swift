@@ -14,12 +14,11 @@ final class CalculatorViewModel {
 
     private var shouldClearNewCharactersOnNextTap: Bool = true
 
-    var isShowingError: Bool {
-        get { errorMessage != nil }
-        set { if !newValue { reset() } }
-    }
-
+    /// Handles a key press. After a validation error, the next key press starts a new calculation.
     func keyTapped(_ key: String) {
+        if errorMessage != nil {
+            reset()
+        }
         parseKeyTapped(key)
     }
 

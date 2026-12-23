@@ -7,26 +7,37 @@ import Observation
 @MainActor
 @Observable
 final class EvaluatorViewModel {
+    enum Outcome: Equatable {
+        /// Nothing typed yet.
+        case none
+        case result(String)
+        case invalid(String)
+    }
+
     var expression: String = "" {
-        didSet { operationResult = "" }
+        didSet { evaluate() }
     }
-    var transformation: MathTransformation = .numericValueOrZero
-
-    private(set) var operationResult: String = ""
-    private(set) var errorMessage: String?
-
-    var isShowingError: Bool {
-        get { errorMessage != nil }
-        set { if !newValue { errorMessage = nil } }
+    var transformation: MathTransformation = .numericValueOrZero {
+        didSet { evaluate() }
     }
 
-    func evaluateExpression() {
+    private(set) var outcome: Outcome = .none
+
+    func apply(_ example: ExampleExpression) {
+        transformation = example.transformation
+        expression = example.expression
+    }
+
+    private func evaluate() {
+        guard !expression.trimmingCharacters(in: .whitespaces).isEmpty else {
+            outcome = .none
+            return
+        }
         do {
             let mathExpression = try MathExpression(expression, transformation: transformation.function)
-            let result = Formatter.mathExpression.string(from: NSNumber(value: mathExpression.evaluate())) ?? ""
-            operationResult = "The evaluation result is: \(result)"
+            outcome = .result(Formatter.mathExpression.string(from: NSNumber(value: mathExpression.evaluate())) ?? "")
         } catch {
-            errorMessage = error.validationMessage
+            outcome = .invalid(error.validationMessage)
         }
     }
 }
