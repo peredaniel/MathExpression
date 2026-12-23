@@ -36,6 +36,8 @@ class EvaluatorViewModel: ObservableObject {
                 operationError = ValidationError("The expression can not start with the \(value) operator.")
             case .endsWithOperator(let value):
                 operationError = ValidationError("The expression can not end with the \(value) operator.")
+            case .missingOperator(let value):
+                operationError = ValidationError("An operator is missing near \(value).")
             }
             shouldShowError = true
         }
