@@ -33,6 +33,8 @@ See the [migration guide](Documentation/MIGRATION_GUIDE.md) for how to update yo
 * `MathExpression.ValidationError` is now a struct instead of an enum. Its former cases are in `ValidationError.Reason`, unchanged; the error has `reason`, `range` and `message` properties, and is `Equatable`. Switch over `error.reason` instead of `error`: `switch error { case .emptyExpression: ... }` becomes `switch error.reason { case .emptyExpression: ... }`. Code that only uses `try?`, `try!` or a generic `catch` is unaffected.
 * Added the `MathExpression.ValidationError.Reason.missingOperator(String)` case. Exhaustive `switch` statements over the reason need to handle it.
 * Raised minimum Swift version to 6.0 and minimum platform versions as listed above.
+* Two numbers separated only by whitespace, such as `1 2`, now throw `missingOperator` instead of being read as one number (`12`). Whitespace inside names is still dropped: `unit price` reaches the transformation as `unitprice`.
+* New `ValidationError.Reason` cases may be added in minor 2.x releases. Include a `default` case when switching over `error.reason`.
 * Some invalid expressions throw a different `ValidationError` case:
   * An opening bracket that is never closed, as in `(1 + 2`, now throws `unevenOpeningClosingBracketNumber`, as documented, instead of `misplacedBrackets`.
   * Brackets are validated before anything else. Otherwise, the first problem from the left is reported. For example, `(1 + 2` followed by an invalid operator combination now reports the uneven brackets.

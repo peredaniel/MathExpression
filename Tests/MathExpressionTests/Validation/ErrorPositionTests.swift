@@ -26,6 +26,7 @@ struct ErrorPositionTests {
         ("2(3 + 4)", .missingOperator("2("), 0, "2("),
         ("(1)  (2)", .missingOperator(")("), 2, ")  ("),
         ("(3 + 4) 2", .missingOperator(")2"), 6, ") 2"),
+        ("1 + 23  45", .missingOperator("34"), 5, "3  4"),
         // Characters made of several Unicode scalars or UTF-16 units before the problem.
         ("👍🏽 + é + (1", .unevenOpeningClosingBracketNumber, 8, "("),
         ("🇪🇸 * * 2", .invalidConsecutiveOperators("**"), 2, "* *")

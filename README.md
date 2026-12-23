@@ -87,7 +87,7 @@ We refer to these as *operators*, and we distinguish between *additive operators
 
 In addition, opening `(` and closing `)` parentheses are also reserved characters.
 
-Numbers are written as decimal literals: `12`, `0.5`, `.5`, and exponent notation such as `1e5` or `2.5E-3`. Whitespace (spaces, tabs and line breaks) is ignored everywhere, so `1 2` reads as `12`. Anything else, such as `x`, `inf` or `2^3`, is an operand for the [transformation](#transformations).
+Numbers are written as decimal literals: `12`, `0.5`, `.5`, and exponent notation such as `1e5` or `2.5E-3`. Whitespace (spaces, tabs and line breaks) is ignored, with one exception: two numbers separated only by whitespace, such as `1 2`, are an error, since an operator is almost certainly missing. Whitespace inside a name is dropped: `unit price` reaches the transformation as `unitprice`. Anything else, such as `x`, `inf` or `2^3`, is an operand for the [transformation](#transformations).
 
 ### Validation process
 
@@ -116,6 +116,8 @@ do {
 }
 ```
 
+New reasons may be added in minor releases, for example when new syntax is supported. Include a `default` case when you switch over `error.reason`, so your code keeps compiling when that happens.
+
 An expression is considered to be invalid if any of the following conditions is fulfilled. The `range` of the error covers the part shown in parentheses:
 
 * **Empty expression** (`emptyExpression`): The string is empty or only contains whitespace, or a pair of parentheses contains nothing (the empty parentheses, or the whole input). For example, `""` or `1 + ()`.
@@ -124,7 +126,7 @@ An expression is considered to be invalid if any of the following conditions is 
 * **Consecutive operators** (`invalidConsecutiveOperators`): Combinations of operators that simply don't make sense (both operators): `* *`, `* /`, `/ *`, `/ /`, `+ *`, `+ /`, `- *` and `- /`. Any other combination is valid, because the second operator is a sign: `+ +`, `+ -`, `- +`, `- -`, `* +`, `* -`, `/ +` and `/ -`.
 * **Starts with non-additive operator** (`startsWithNonSumOrSubtractionOperator`): The expression, or a parenthesized part of it, starts with `*` or `/` (the operator). For example, `* 2` or `(/ x * y)`.
 * **Ends with operator** (`endsWithOperator`): The expression, or a parenthesized part of it, ends with an operator (the operator). For example, `2 +` or `(a + b +)`.
-* **Missing operator (implicit multiplication)** (`missingOperator`): A number placed directly next to a bracket, or two brackets placed next to each other, with no operator in between (the two characters). For example, `2(3 + 4)`, `(3 + 4)2` and `(1 + 2)(3 + 4)` are non-valid expressions: write the multiplication explicitly as `2 * (3 + 4)`, `(3 + 4) * 2` and `(1 + 2) * (3 + 4)` instead.
+* **Missing operator (implicit multiplication)** (`missingOperator`): A number placed directly next to a bracket, two brackets placed next to each other, or two numbers separated only by whitespace, with no operator in between (the two characters, and any whitespace between them). For example, `2(3 + 4)`, `(3 + 4)2`, `(1 + 2)(3 + 4)` and `1 2` are non-valid expressions: write the multiplication explicitly as `2 * (3 + 4)`, `(3 + 4) * 2` and `(1 + 2) * (3 + 4)` instead.
 
 Brackets are checked first. Otherwise, the expression is read from left to right and the first problem found is reported.
 
@@ -240,6 +242,8 @@ Although the current implementation does provide what we need, there are several
 * Add a `priority` property to operators (public, non-modifiable) and transformations (modifiable), so that they are executed in the order that we really need.
 * Add some additional mathematical operators, such as `^` (for exponentiation) and `%`, and functions such as `sqrt` or trigonometric functions.
 * Allow variables to be bound at evaluation time, so an expression can be parsed once and evaluated with different values.
+
+Any new syntax that changes how existing input is read, such as built-in `^` or functions like `sqrt(4)` that transformations receive today, will be opt-in in 2.x releases, so upgrading within 2.x never changes the result of an expression. New validation reasons may be added in minor releases.
 
 ## Acknowledgments
 

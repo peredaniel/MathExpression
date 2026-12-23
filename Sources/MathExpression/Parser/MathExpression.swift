@@ -4,7 +4,7 @@
 ///
 /// An expression combines operands with `+`, `-`, `*` and `/`, grouped with parentheses. Products and divisions
 /// are evaluated before sums and subtractions, and operators of the same precedence are evaluated left to right.
-/// Whitespace is ignored.
+/// Whitespace is ignored, except that two numbers separated only by whitespace, such as `1 2`, are an error.
 ///
 /// Operands that are not decimal numbers, such as `x` or `2^3`, are handed to a `transformation`, which turns
 /// them into numbers:
