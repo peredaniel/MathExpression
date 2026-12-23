@@ -3,29 +3,54 @@
 import SwiftUI
 
 struct MenuView: View {
-    enum Screen: Hashable {
+    enum Screen: Hashable, CaseIterable {
         case calculator
         case evaluator
+
+        var title: String {
+            switch self {
+            case .calculator: "Calculator"
+            case .evaluator: "Evaluator"
+            }
+        }
+
+        var summary: String {
+            switch self {
+            case .calculator:
+                "A simple calculator, similar to the built-in Calculator app, for everyday computations."
+            case .evaluator:
+                "Evaluate any expression as you type, optionally using a transformation to turn words into numbers."
+            }
+        }
+
+        var systemImage: String {
+            switch self {
+            case .calculator: "plus.forwardslash.minus"
+            case .evaluator: "function"
+            }
+        }
     }
 
     var body: some View {
         NavigationStack {
-            VStack(alignment: .leading, spacing: 20) {
-                Text("The calculator is a simple calculator, similar to the built-in calculator app in iOS, enabling simple mathematical computations to be performed.")
-                    .font(.callout)
-                    .padding(.horizontal)
-                NavigationLink("Go to Calculator!", value: Screen.calculator)
-                    .frame(maxWidth: .infinity)
-                Divider()
-                    .padding(.horizontal)
-                Text("The evaluator enables to compute more complicated expressions, also giving the opportunity to use some pre-built transformations to convert plain String instances to numeric values.")
-                    .font(.callout)
-                    .padding(.horizontal)
-                NavigationLink("Go to Evaluator!", value: Screen.evaluator)
-                    .frame(maxWidth: .infinity)
-                Spacer()
+            List {
+                Section {
+                    ForEach(Screen.allCases, id: \.self) { screen in
+                        NavigationLink(value: screen) {
+                            VStack(alignment: .leading, spacing: 4) {
+                                Label(screen.title, systemImage: screen.systemImage)
+                                    .font(.headline)
+                                Text(screen.summary)
+                                    .font(.subheadline)
+                                    .foregroundStyle(.secondary)
+                            }
+                            .padding(.vertical, 4)
+                        }
+                    }
+                } footer: {
+                    Text("Both screens are built on MathExpression, which parses and evaluates arithmetic expressions given as text.")
+                }
             }
-            .padding(.top, 8)
             .navigationTitle("Example App")
             .navigationDestination(for: Screen.self) { screen in
                 switch screen {

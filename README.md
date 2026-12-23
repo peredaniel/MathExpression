@@ -161,11 +161,11 @@ This repository includes an iOS example app (SwiftUI, iOS 17+) with a couple of 
 
 ### Calculator
 
-The first (and more obvious) use case for this framework is a calculator app, similar to the iOS or macOS calculator app in non-scientific display. The input is restricted to the operations already built-in in the framework (namely sum, subtraction, product and division), with the option to add parentheses and change the sign of the input. Additionally, the calculator displays the complete operation on top of the current input whenever a new operation or the `=` button is tapped.
+The first (and more obvious) use case for this framework is a calculator app, similar to the iOS or macOS calculator app in non-scientific display. The input is restricted to the operations already built-in in the framework (namely sum, subtraction, product and division), with the option to add parentheses and change the sign of the input. Additionally, the calculator displays the complete operation on top of the current input whenever a new operation or the `=` button is tapped, and shows validation errors right below the result.
 
 ### Evaluator
 
-The second (obvious) use case for this framework is to evaluate an expression given by a `String`. The `Evaluator` enables us to do so. The input is provided using a text field with the expression under evaluation, and a menu picker to select a `transformation` to use in the evaluation process. The `transformation` is selected from the following set:
+The second (obvious) use case for this framework is to evaluate an expression given by a `String`. The `Evaluator` enables us to do so. The expression is evaluated as you type, and validation errors are shown inline. A picker selects the `transformation` to use in the evaluation process, and a list of examples shows each transformation and some validation errors in action. The `transformation` is selected from the following set:
 * **Default**: tries to convert the `String` into a `Double`, returns `0.0` if not possible.
 * **Count**: returns the value of the `count` property of the `String` instance.
 * **Factorial**: evaluates expressions of the type `n!` as the factorial of `n` (that is: `n * (n - 1) * (n - 2) * ... * 2 * 1`, where `n` must be a non-negative **integer**. If `n < 1`, then `n!` returns `1`. If `n` is not an integer, then `n!` returns `0.0`. Be mindful when using this transformation: the factorial function has a nearly exponential growth and can easily overflow if used on large numbers.

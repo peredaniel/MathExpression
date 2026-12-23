@@ -24,8 +24,20 @@ enum MathTransformation: CaseIterable, Identifiable {
     var name: String {
         switch self {
         case .count: return "String count"
-        case .factorial: return "Factorial (integers only)"
-        case .numericValueOrZero: return "Numeric value or zero"
+        case .factorial: return "Factorial"
+        case .numericValueOrZero: return "Number or zero"
+        }
+    }
+
+    /// What the transformation does to the parts of an expression that are not numbers.
+    var summary: String {
+        switch self {
+        case .numericValueOrZero:
+            "Anything that is not a number counts as 0."
+        case .count:
+            "Every non-numeric word is replaced by its number of characters, so \"abc\" counts as 3."
+        case .factorial:
+            "Terms of the form n! are replaced by the factorial of n, which must be a non-negative integer, so \"4!\" counts as 24."
         }
     }
 }
