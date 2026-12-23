@@ -2,8 +2,8 @@
 
 import Foundation
 
-public struct MathExpression {
-    public enum ValidationError: Error {
+public struct MathExpression: Sendable {
+    public enum ValidationError: Error, Sendable {
         case emptyExpression
         case misplacedBrackets
         case unevenOpeningClosingBracketNumber
@@ -17,7 +17,7 @@ public struct MathExpression {
 
     public init(
         _ string: String,
-        transformation: @escaping (String) -> Double = { Double($0) ?? .zero }
+        transformation: @escaping @Sendable (String) -> Double = { Double($0) ?? .zero }
     ) throws {
         formula = try MathFormula(string, transformation: transformation)
     }

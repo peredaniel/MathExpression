@@ -1,6 +1,7 @@
 //  Copyright © 2019 Pedro Daniel Prieto Martínez. Distributed under MIT License.
 
 @testable import MathExpression
+import MathExpressionTestHelpers
 import XCTest
 
 // These tests intend to show that we can define mathematical functions as the transformation passed to the
@@ -16,7 +17,7 @@ import XCTest
 // Negative exponents must be explicitly expressed as '1 / (a ^ b)', with b >= 0.
 
 class ExponentialTransformationTests: XCTestCase {
-    let transformation: (String) -> Double = { string in
+    let transformation: @Sendable (String) -> Double = { string in
         let splitString = string.split(separator: "^").map { String($0) }
         guard splitString.count == 2,
             let base = try? MathExpression(splitString.first ?? ""),

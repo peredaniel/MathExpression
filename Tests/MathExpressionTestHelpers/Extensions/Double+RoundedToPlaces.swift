@@ -3,7 +3,7 @@
 import Foundation
 
 extension Double {
-    func rounded(
+    package func rounded(
         toPlaces places: Int,
         roundingRule: FloatingPointRoundingRule = .toNearestOrAwayFromZero
     ) -> Double {

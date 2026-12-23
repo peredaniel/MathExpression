@@ -3,7 +3,9 @@
 import Foundation
 @testable import MathExpression
 
-class RandomExpressionGenerator {
+package final class RandomExpressionGenerator {
+    package init() {}
+
     let inputs: [String: Int] = [
         Formula.AdditionTests.simpleAddition: 2,
         Formula.AdditionTests.complicatedAddition: 4,
@@ -42,7 +44,7 @@ class RandomExpressionGenerator {
         Formula.SubtractionTests.negativeExpressionWithInitialMinus: 3
     ]
 
-    func generateRandomExpression(combining numberOfOperationsToCombine: Int) -> String {
+    package func generateRandomExpression(combining numberOfOperationsToCombine: Int) -> String {
         var expression = ""
         var openingBrackets = 0
 

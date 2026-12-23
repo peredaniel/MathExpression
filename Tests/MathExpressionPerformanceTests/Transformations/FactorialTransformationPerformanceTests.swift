@@ -1,10 +1,11 @@
 //  Copyright © 2019 Pedro Daniel Prieto Martínez. Distributed under MIT License.
 
 @testable import MathExpression
+import MathExpressionTestHelpers
 import XCTest
 
 class FactorialTransformationPerformanceTests: XCTestCase {
-    let transformation: (String) -> Double = { string in
+    let transformation: @Sendable (String) -> Double = { string in
         guard string.last == "!", var number = Int(string.dropLast()) else { return .zero }
         return Double(number.factorial())
     }
