@@ -239,9 +239,10 @@ This will re-format every `*.swift` file inside the project folder to follow the
 ### Roadmap
 
 Although the current implementation does provide what we need, there are several ideas in our minds that we are willing to implement when time allows it. In particular:
-* Add a `priority` property to operators (public, non-modifiable) and transformations (modifiable), so that they are executed in the order that we really need.
-* Add some additional mathematical operators, such as `^` (for exponentiation) and `%`, and functions such as `sqrt` or trigonometric functions.
-* Allow variables to be bound at evaluation time, so an expression can be parsed once and evaluated with different values.
+* Bind variables at evaluation time, so an expression is parsed once and evaluated with different values.
+* Optional built-in `^` and `%`, and functions and constants such as `sqrt`, `sin` and `pi`, with a way to register your own.
+* Optional implicit multiplication, such as `2(3 + 4)` or `2x`.
+* Under consideration: evaluating with `Decimal` for exact decimal arithmetic.
 
 Any new syntax that changes how existing input is read, such as built-in `^` or functions like `sqrt(4)` that transformations receive today, will be opt-in in 2.x releases, so upgrading within 2.x never changes the result of an expression. New validation reasons may be added in minor releases.
 
