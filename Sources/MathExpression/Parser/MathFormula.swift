@@ -1,6 +1,6 @@
 //  Copyright © 2019 Pedro Daniel Prieto Martínez. Distributed under MIT License.
 
-struct MathFormula {
+struct MathFormula: Sendable {
     enum EvaluationState {
         case isNumeric(Double)
         case startsWithSymbol(AdditiveOperator)
@@ -10,11 +10,11 @@ struct MathFormula {
     }
 
     private let string: String
-    private let transformation: (String) -> Double
+    private let transformation: @Sendable (String) -> Double
 
     init(
         _ string: String,
-        transformation: @escaping (String) -> Double = { Double($0) ?? .zero }
+        transformation: @escaping @Sendable (String) -> Double = { Double($0) ?? .zero }
     ) throws {
         self.string = string.trimmingWhiteSpacesAndDoubleMathOperators()
         self.transformation = transformation
@@ -23,7 +23,7 @@ struct MathFormula {
 
     init(
         validString string: String,
-        transformation: @escaping (String) -> Double
+        transformation: @escaping @Sendable (String) -> Double
     ) {
         self.string = string.trimmingWhiteSpacesAndDoubleMathOperators()
         self.transformation = transformation

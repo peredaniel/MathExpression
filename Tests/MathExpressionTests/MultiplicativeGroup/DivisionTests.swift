@@ -1,6 +1,7 @@
 //  Copyright © 2019 Pedro Daniel Prieto Martínez. Distributed under MIT License.
 
 @testable import MathExpression
+import MathExpressionTestHelpers
 import XCTest
 
 // Most operation results in this class are rounded to avoid intrinsic computation errors.

@@ -1,5 +1,6 @@
 //  Copyright © 2019 Pedro Daniel Prieto Martínez. Distributed under MIT License.
 
+import MathExpressionTestHelpers
 import XCTest
 
 class ProductTests: XCTestCase {

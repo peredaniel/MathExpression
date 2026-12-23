@@ -2,16 +2,16 @@
 
 import MathExpression
 
-struct Operation {
+package struct Operation {
     private let expression: MathExpression
-    let expectedResult: Double
+    package let expectedResult: Double
 
-    init(_ expression: String, expectedResult: Double) {
+    package init(_ expression: String, expectedResult: Double) {
         self.expression = try! MathExpression(expression)
         self.expectedResult = expectedResult
     }
 
-    func compute() -> Double {
+    package func compute() -> Double {
         return expression.evaluate()
     }
 }
