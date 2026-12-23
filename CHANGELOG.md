@@ -6,6 +6,16 @@
 * `MathExpression` and `MathExpression.ValidationError` are now `Sendable`.
 * `MathExpression.init(_:transformation:)` uses typed throws: it is declared `throws(MathExpression.ValidationError)`, so errors can be handled exhaustively without casting.
 * Expressions with implicit multiplication, such as `2(3 + 4)`, `(3 + 4)2` or `(1 + 2)(3 + 4)`, are now rejected. Previously they were silently evaluated by concatenating digits (`2(3 + 4)` returned `27`). Thanks to [@hoangtaiki](https://github.com/hoangtaiki).
+* Rewrote the parser. Expressions are now read once, from left to right, and compiled into instructions that `evaluate()` runs without parsing the string again. Validation and evaluation are linear in the length of the expression, and neither the length nor the nesting depth is limited by the call stack: on threads with small stacks, 1.x crashed on sums of about 20,000 operands, and in debug builds on about 1,000 levels of nesting. The 500-term stress benchmark runs about 470 times faster, and the median benchmark 13 times faster with 6 times fewer allocations.
+* Fixed several expressions that evaluated to wrong results:
+  * Signs after `*` or `/`: `2 * +3` returned `5` and `6 / +3` returned `9`.
+  * Exponent notation: `1e-5 * 100000` returned `-500000`.
+  * Values of parenthesized parts were rounded to 16 decimal places and formatted with the user's locale before being used: `(1 / 3) * 3` returned `0.9999999999999989`, very small values became `0`, `(1 / 0) + 1` returned `1` instead of `inf`, and negative values became `0` in locales that write minus as `−` (U+2212), such as Swedish.
+  * Tabs and line breaks were not treated as whitespace: `1\t+ 2` returned `2`.
+  * `_` was reserved for internal use, so operands containing it, such as `ab_cd`, were evaluated as negative numbers.
+  * Divisions and subtractions are now evaluated strictly from left to right (`a / b / c` as `(a / b) / c`, not `a / (b * c)`), which matches Swift and can change the last digit of a result.
+* `ValidationError` is now `Equatable`.
+* The library no longer depends on Foundation.
 * Moved to the standard package layout (`Sources/`, `Tests/`).
 * Migrated the unit tests to Swift Testing.
 * Replaced the performance tests with a separate `Benchmarks` package built on [Benchmark](https://github.com/ordo-one/benchmark).
@@ -19,6 +29,13 @@
 * `MathExpression.init(_:transformation:)` now throws `MathExpression.ValidationError` instead of `any Error`. Existing code keeps compiling: `try?`, `try!`, generic `catch` clauses and untyped callers work as before, and `catch let error as MathExpression.ValidationError` only produces an "'as' test is always true" warning (drop the cast to silence it).
 * Added the `MathExpression.ValidationError.missingOperator(String)` case. Exhaustive `switch` statements over `ValidationError` need to handle it.
 * Raised minimum Swift version to 6.0 and minimum platform versions as listed above.
+* Some invalid expressions throw a different `ValidationError` case:
+  * An opening bracket that is never closed, as in `(1 + 2`, now throws `unevenOpeningClosingBracketNumber`, as documented, instead of `misplacedBrackets`.
+  * Brackets are validated before anything else. Otherwise, the first problem from the left is reported. For example, `(1 + 2` followed by an invalid operator combination now reports the uneven brackets.
+  * The operators in `endsWithOperator` and `invalidConsecutiveOperators` are the ones in the expression. 1.x combined consecutive signs first, so `10 - -` reported `+`.
+* The transformation now receives operands that `Double(_:)` would accept but that are not decimal literals, such as `inf`, `nan` or `0x10`. The default transformation still evaluates them as before.
+* Values of parenthesized parts spliced into an operand are written in Swift's shortest round-trip form, such as `1e-20` or `0.1`. Whole numbers are still written without a fractional part.
+* `import MathExpression` no longer makes Foundation's APIs visible in files that don't `import Foundation` themselves.
 
 ### 1.3.0
 

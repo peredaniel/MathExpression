@@ -1,4 +1,4 @@
-# MathExpression framework
+# MathExpression
 
 [![CI](https://github.com/peredaniel/MathExpression/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/peredaniel/MathExpression/actions/workflows/ci.yml)
 [![Swift Package Manager compatible](https://img.shields.io/badge/SPM-compatible-4BC51D.svg?style=flat)](https://swift.org/package-manager/)
@@ -63,16 +63,17 @@ let value = expression.evaluate() // 63.0
 
 ### Built-in operators
 
-There are several operators that are already built-in in the framework, and therefore they are considered **reserved characters** when creating a new instance of a `MathExpression`. The list of operators already implemented is the following:
+There are several operators that are already built-in in the library, and therefore they are considered **reserved characters** when creating a new instance of a `MathExpression`. The list of operators already implemented is the following:
 * **Sum**, with reserved character `+`.
 * **Subtraction**, with reserved character `-`.
 * **Product**, with reserved character `*`.
 * **Division**, with reserved character `/`.
-* **Negative**, with reserved character `_` (only used internally during the parsing process).
 
-We refer to these as *operators*, and we distinguish between *additive operators* (sum and subtraction) and *multiplicative operators* (product and division).
+We refer to these as *operators*, and we distinguish between *additive operators* (sum and subtraction) and *multiplicative operators* (product and division). Additive operators can also be used as signs in front of any operand: `-3`, `2 * -3`, `6 / +3` and `-(1 + 2)` are all valid.
 
 In addition, opening `(` and closing `)` parentheses are also reserved characters.
+
+Numbers are written as decimal literals: `12`, `0.5`, `.5`, and exponent notation such as `1e5` or `2.5E-3`. Whitespace (spaces, tabs and line breaks) is ignored everywhere, so `1 2` reads as `12`. Anything else, such as `x`, `inf` or `2^3`, is an operand for the [transformation](#transformations).
 
 ### Validation process
 
@@ -95,26 +96,28 @@ do {
 
 An expression is considered to be invalid if any of the following conditions is fulfilled:
 
-* **Empty string**: The string is empty, that is, you try to initialize `MathExpression("")`.
-* **Misplaced brackets**: There are misplaced brackets, that is, there is a closing bracket before an opening bracket, an opening bracket followed by a multiplicative operator, or any operator followed by a closing bracket. As examples, `(a + b +)`, `(/ x * y)` or `) x + (y * 3` are non-valid expression.
-* **Uneven number of opening/closing brackets**: There are more opening/closing brackets than their closing/opening counterpart. For example, `(a + b))`
-* **Consecutive operators**: The are combinations of operators that simply don't make sense. More particularly, an expression will be considered invalid if it contains one or more of the following: `* *`, `* /`, `/ *`, `/ /`, `+ *`, `+ /`, `- *`, `- /`. Any other combination is valid: `+ +`, `+ -`, `- +` and `- -` will be converted to `+`, `-`, `-` and `+`, respectively, and the remaining ones `* +`, `/ +`, `* -`, `/ -` will be parsed with the second operator being a part of the number (or the result after evaluation) that follows the multiplicative operator, due to the order in which the parsing takes place.
-* **Starts with non-additive operator**: Any non-additive operator at the beginning of the expression will throw an error. That is, expressions starting with either `*` or `/`.
-* **Ends with operator:** Any expression whose latest character is an operator will throw an error.
-* **Missing operator (implicit multiplication)**: A number placed directly next to a bracket, or two brackets placed next to each other, with no operator in between, will throw an error. For example, `2(3 + 4)`, `(3 + 4)2` and `(1 + 2)(3 + 4)` are non-valid expressions: write the multiplication explicitly as `2 * (3 + 4)`, `(3 + 4) * 2` and `(1 + 2) * (3 + 4)` instead.
+* **Empty expression** (`emptyExpression`): The string is empty or only contains whitespace, or a pair of parentheses contains nothing. For example, `""` or `1 + ()`.
+* **Uneven number of opening/closing brackets** (`unevenOpeningClosingBracketNumber`): There are more opening brackets than closing ones, or vice versa. For example, `(a + b` or `(a + b))`.
+* **Misplaced brackets** (`misplacedBrackets`): There is both a closing bracket without an opening one before it and an opening bracket without a closing one after it. For example, `) x + (y * 3`.
+* **Consecutive operators** (`invalidConsecutiveOperators`): Combinations of operators that simply don't make sense: `* *`, `* /`, `/ *`, `/ /`, `+ *`, `+ /`, `- *` and `- /`. Any other combination is valid, because the second operator is a sign: `+ +`, `+ -`, `- +`, `- -`, `* +`, `* -`, `/ +` and `/ -`.
+* **Starts with non-additive operator** (`startsWithNonSumOrSubtractionOperator`): The expression, or a parenthesized part of it, starts with `*` or `/`. For example, `* 2` or `(/ x * y)`.
+* **Ends with operator** (`endsWithOperator`): The expression, or a parenthesized part of it, ends with an operator. For example, `2 +` or `(a + b +)`.
+* **Missing operator (implicit multiplication)** (`missingOperator`): A number placed directly next to a bracket, or two brackets placed next to each other, with no operator in between. For example, `2(3 + 4)`, `(3 + 4)2` and `(1 + 2)(3 + 4)` are non-valid expressions: write the multiplication explicitly as `2 * (3 + 4)`, `(3 + 4) * 2` and `(1 + 2) * (3 + 4)` instead.
+
+Brackets are checked first. Otherwise, the expression is read from left to right and the first problem found is reported.
 
 As a general tip, the expression should make sense for a human.
 
 ### Operations order
 
-The MathExpression parser does perform the operations in the following strict order:
+Expressions follow the usual arithmetic rules:
 
-1. Evaluate if the expression is a number by trying to initialize a `Double` instance with it, and return its value if so.
-2. Evaluate if the expression starts with an additive operator (sum or subtraction).
-3. Evaluate every expression between parentheses, from inside out and left to right, if possible.
-4. Evaluate multiplicative operators (first product, then division).
-5. Evaluate additive operators (first sum, then subtraction).
-6. Apply transformation to the remaining string if none of the above is fulfilled, and return the `Double` value obtained.
+1. Parenthesized parts are evaluated first.
+2. Signs apply to the operand right after them, so `-2 * 3` is `(-2) * 3` and `2 * -3` is `2 * (-3)`.
+3. Products and divisions are evaluated before sums and subtractions.
+4. Operators with the same precedence are evaluated from left to right: `8 / 2 / 2` is `2` and `10 - 3 - 2` is `5`.
+
+Operands that are not numbers are evaluated with the transformation. Arithmetic follows IEEE 754, as with Swift's `Double`: dividing by zero gives an infinity, and `0 / 0` gives `nan`.
 
 ### Transformations
 
@@ -127,11 +130,15 @@ that is, any function taking a String instance to return a Double value. The clo
 { Double($0) ?? 0.0 }
 ```
 
+The transformation is called once per operand that is not a decimal number, each time the expression is evaluated. It receives:
+* The operand without whitespace and without the signs in front of it: in `-abc * 2`, it receives `abc`.
+* Parenthesized parts next to other text replaced by their value: in `2^(1 + 2)`, it receives `2^3`. Values are written so that `Double(_:)` reads them back exactly, whatever the user's locale: `3`, `0.25`, `-2`, `1e-20`.
+
 There are several things to point out here:
-* The transformation return value is a non-optional instance of `Double` in purpose: you **must** provide either a non-failing code or a default value. This is to prevent the parser from looping infinitely trying to parse a String instance with no real mathematical operators.
-* Transformations are **the last operation** to be executed, and only if the String instance is not a numeric value already. This implies that, depending on your transformation, you may have restrictions. In particular, if your transformation is a mathematical function you may obtain faulty results due to the order in which operations are done. See, for instance, the section below on the exponential function.
+* The transformation return value is a non-optional instance of `Double` on purpose: you **must** provide either a non-failing code or a default value.
+* Operators take precedence over transformations: an operand ends at the first operator or bracket that is not part of it. In `x^-1`, the operands are `x^` and `1`. See, for instance, the section below on the exponential function.
 * Transformations are still closures, so be mindful on preventing retain cycles.
-* Although theoretically you could pass a transformation that executes asynchronous code (for instance, fetching a model in a remote database and making computations to obtain a number), we never developed the framework with this idea in mind, and hence we can't ensure the expression will be evaluated correctly.
+* Although theoretically you could pass a transformation that executes asynchronous code (for instance, fetching a model in a remote database and making computations to obtain a number), we never developed the library with this idea in mind, and hence we can't ensure the expression will be evaluated correctly.
 
 #### Example: the exponential function
 
@@ -147,21 +154,13 @@ let transformation: @Sendable (String) -> Double = { string in
 }
 ```
 
-This transformation essentially defines the `^` symbol as the exponential operator. If you take a look at the file `ExponentialTransformationTests.swift`, you'll notice that the transformation only returns the correct result when one of the following conditions is met:
-* Both the base and the exponent are non-negative.
-* The base is negative and the exponent is a non-negative odd number.
-
-In particular, even exponents do not remove the `-` sign, since the algorithm parses and evaluates the subtraction operator **before** the exponential, wheres in pure arithmetic the exponential must take precedence since it's a multiplicative operator.
+This transformation essentially defines the `^` symbol as the exponential operator, and `ExponentialTransformationTests.swift` shows it in action. Keep in mind that:
+* Signs bind more loosely than the transformation: `-2^2` is `-(2^2) = -4`, as in standard mathematical notation. Write `(-2)^2` to get `4`.
+* A negative exponent must be parenthesized: `2^(-3)` is `0.125`, while `2^-3` is read as `2^` minus `3`.
 
 ### Algorithm performance
 
-Both the validation and evaluation algorithms follow a *divide and conquer* approach, and are implemented recursively. That is, both algorithms split the given String intance into smaller instances until either a single numeric value or a non-mathematical expression are obtained (in the latter, the transformation returns the corresponding value). In addition, the validation algorithm iterates once over the whole String instance to ensure that no invalid consecutive operators are present.
-
-Therefore, if the String instance with the mathematical expression has length `n`, the complexity of both algorithms is the following:
-* Validation: `O(1) + O(n) + O(n * log(n)) = O(n * log(n))`
-* Evaluation: `O(n * log(n))`
-
-Bear in mind that this analysis **does not** take into account the transformation that may be passed as a parameter. A complex transformation may increase the complexity of the evaluation algorithm.
+The initializer reads the expression once, from left to right, and compiles it into a list of instructions in postfix order. Both validation and evaluation are `O(n)` for an expression of length `n`, not counting the time spent in the transformation. Nothing is recursive, so neither the length nor the nesting depth of an expression is limited by the call stack. Each call to `evaluate()` runs the instructions again, without parsing the string.
 
 Performance is tracked with benchmarks rather than tests: the [`Benchmarks`](Benchmarks) package contains a benchmark for every unit test scenario (except for the `ExponentialTransformationTests`, whose purpose is different), built with [Benchmark](https://github.com/ordo-one/benchmark). Benchmarks live in their own package, so apps depending on MathExpression never resolve the benchmarking dependency. See [`Benchmarks/README.md`](Benchmarks/README.md) for how to run them and compare baselines.
 
@@ -176,20 +175,20 @@ This repository includes an iOS example app (SwiftUI, iOS 17+) with a couple of 
 
 ### Calculator
 
-The first (and more obvious) use case for this framework is a calculator app, similar to the iOS or macOS calculator app in non-scientific display. The input is restricted to the operations already built-in in the framework (namely sum, subtraction, product and division), with the option to add parentheses and change the sign of the input. Additionally, the calculator displays the complete operation on top of the current input whenever a new operation or the `=` button is tapped, and shows validation errors right below the result.
+The first (and more obvious) use case for this library is a calculator app, similar to the iOS or macOS calculator app in non-scientific display. The input is restricted to the operations already built-in in the framework (namely sum, subtraction, product and division), with the option to add parentheses and change the sign of the input. Additionally, the calculator displays the complete operation on top of the current input whenever a new operation or the `=` button is tapped, and shows validation errors right below the result.
 
 ### Evaluator
 
-The second (obvious) use case for this framework is to evaluate an expression given by a `String`. The `Evaluator` enables us to do so. The expression is evaluated as you type, and validation errors are shown inline. A picker selects the `transformation` to use in the evaluation process, and a list of examples shows each transformation and some validation errors in action. The `transformation` is selected from the following set:
-* **Default**: tries to convert the `String` into a `Double`, returns `0.0` if not possible.
-* **Count**: returns the value of the `count` property of the `String` instance.
+The second (obvious) use case for this library is to evaluate an expression given by a `String`. The `Evaluator` enables us to do so. The expression is evaluated as you type, and validation errors are shown inline. A picker selects the `transformation` to use in the evaluation process, and a list of examples shows each transformation and some validation errors in action. The `transformation` is selected from the following set:
+* **Number or zero**: tries to convert the `String` into a `Double`, returns `0.0` if not possible.
+* **String count**: returns the value of the `count` property of the `String` instance.
 * **Factorial**: evaluates expressions of the type `n!` as the factorial of `n` (that is: `n * (n - 1) * (n - 2) * ... * 2 * 1`, where `n` must be a non-negative **integer**. If `n < 1`, then `n!` returns `1`. If `n` is not an integer, then `n!` returns `0.0`. Be mindful when using this transformation: the factorial function has a nearly exponential growth and can easily overflow if used on large numbers.
 
 Further transformations may be added in future releases.
 
 ## Contributing
 
-This framework has been developed to cover the needs of another project in which we needed to evaluate a mathematical expression with non-numerical identifiers that fetch a model in CoreData. Therefore, we stopped once the needs were covered (adding appropriate tests and documentation). If you have any idea on how to improve it, we'll be happy to hear/read it. Just open a new issue to discuss it further, or open a pull request with your idea.
+This library has been developed to cover the needs of another project in which we needed to evaluate a mathematical expression with non-numerical identifiers that fetch a model in CoreData. Therefore, we stopped once the needs were covered (adding appropriate tests and documentation). If you have any idea on how to improve it, we'll be happy to hear/read it. Just open a new issue to discuss it further, or open a pull request with your idea.
 
 ### Building and testing
 
@@ -217,7 +216,8 @@ This will re-format every `*.swift` file inside the project folder to follow the
 
 Although the current implementation does provide what we need, there are several ideas in our minds that we are willing to implement when time allows it. In particular:
 * Add a `priority` property to operators (public, non-modifiable) and transformations (modifiable), so that they are executed in the order that we really need.
-* Add some additional mathematical operators, such as `^` (for exponentiation), and maybe some functions such as trigonometric functions.
+* Add some additional mathematical operators, such as `^` (for exponentiation) and `%`, and functions such as `sqrt` or trigonometric functions.
+* Allow variables to be bound at evaluation time, so an expression can be parsed once and evaluated with different values.
 
 ## Acknowledgments
 
@@ -227,7 +227,7 @@ Although the current implementation does provide what we need, there are several
 
 ## Similar frameworks
 
-If this framework doesn't suit your needs, and you don't have the time to contribute to it, there are several outstanding alternatives in GitHub which are currently being maintained. Before developing this framework, we gave a try to the following:
+If this library doesn't suit your needs, and you don't have the time to contribute to it, there are several outstanding alternatives in GitHub which are currently being maintained. Before developing this framework, we gave a try to the following:
 * [Expression](https://github.com/nicklockwood/Expression) by [Nick Lockwood](https://github.com/nicklockwood)
 * [MathParser](https://github.com/jrosen081/MathParser) by [Jack Rosen](https://github.com/jrosen081)
 * [DDMathParser](https://github.com/davedelong/DDMathParser) by [Dave DeLong](https://github.com/davedelong)
