@@ -1,11 +1,12 @@
 //  Copyright © 2019 Pedro Daniel Prieto Martínez. Distributed under MIT License.
 
+import Foundation
 @testable import MathExpression
 import MathExpressionTestHelpers
-import XCTest
+import Testing
 
-class AdditionAndSubtractionTests: XCTestCase {
-    func testSimpleOperation() {
+struct AdditionAndSubtractionTests {
+    @Test func simpleOperation() {
         let a = Int16.random()
         let b = Int16.random()
         let c = Int16.random()
@@ -13,10 +14,10 @@ class AdditionAndSubtractionTests: XCTestCase {
             String(format: Formula.AdditionAndSubtractionTests.simpleOperation, a, b, c),
             expectedResult: Double(a) - Double(b) + Double(c)
         )
-        XCTAssertEqual(operation.compute(), operation.expectedResult)
+        #expect(operation.compute() == operation.expectedResult)
     }
 
-    func testSimpleOperationWithParentheses() {
+    @Test func simpleOperationWithParentheses() {
         let a = Int16.random()
         let b = Int16.random()
         let c = Int16.random()
@@ -24,10 +25,10 @@ class AdditionAndSubtractionTests: XCTestCase {
             String(format: Formula.AdditionAndSubtractionTests.simpleOperationWithParentheses, a, b, c),
             expectedResult: Double(a) + Double(b) - Double(c)
         )
-        XCTAssertEqual(operation.compute(), operation.expectedResult)
+        #expect(operation.compute() == operation.expectedResult)
     }
 
-    func testSimpleOperationWithParenthesesAndInitialMinus() {
+    @Test func simpleOperationWithParenthesesAndInitialMinus() {
         let a = Int16.random()
         let b = Int16.random()
         let c = Int16.random()
@@ -36,6 +37,6 @@ class AdditionAndSubtractionTests: XCTestCase {
             String(format: Formula.AdditionAndSubtractionTests.simpleOperationWithParenthesesAndInitialMinus, a, b, c, d),
             expectedResult: (Double(a) - Double(b)).negative - Double(c) + Double(d)
         )
-        XCTAssertEqual(operation.compute(), operation.expectedResult)
+        #expect(operation.compute() == operation.expectedResult)
     }
 }

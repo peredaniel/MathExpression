@@ -1,238 +1,109 @@
 //  Copyright © 2019 Pedro Daniel Prieto Martínez. Distributed under MIT License.
 
+import Foundation
 @testable import MathExpression
 import MathExpressionTestHelpers
-import XCTest
+import Testing
 
-class ValidationTests: XCTestCase {
-    var a: Int16!
-    var b: Int16!
-    var c: Int16!
-    var d: Int16!
-    var e: Int16!
+private typealias Invalid = Formula.ValidationTests.Invalid
+private typealias Valid = Formula.ValidationTests.Valid
+typealias ValidationError = MathExpression.ValidationError
 
-    override func setUp() {
-        super.setUp()
-        a = Int16.random()
-        b = Int16.random()
-        c = Int16.random()
-        d = Int16.random()
+struct ValidationTests {
+    // Swift Testing creates a new suite instance per test (and per argument), so every case gets fresh operands.
+    private let a = Int16.random()
+    private let b = Int16.random()
+    private let c = Int16.random()
+    private let d = Int16.random()
+    private let e: Int16
+
+    init() {
+        // Every template subtracts `e` from `d` inside a divisor, so they must differ to avoid dividing by zero.
         e = Int16.randomExcluding(d)
     }
 
-    override func tearDown() {
-        a = nil
-        b = nil
-        c = nil
-        d = nil
-        e = nil
+    /// Fills a formula template with the suite's operands. Templates with fewer placeholders ignore the extra ones.
+    private func formula(_ template: String) -> String {
+        String(format: template, a, b, c, d, e)
     }
 
-    func testInvalidFormulaThrowsError_emptyExpression() {
-        assert(try MathExpression(""), throws: MathExpression.ValidationError.emptyExpression)
+    // MARK: - Invalid formulae
+
+    @Test func emptyExpressionThrows() {
+        #expect(throws: ValidationError.emptyExpression) { try MathExpression("") }
     }
 
-    func testInvalidFormulaThrowsError_unevenBracketNumber() {
-        let formula = String(format: Formula.ValidationTests.Invalid.unevenBracketNumber, a, b, c, d, e)
-
-        assert(try MathExpression(formula), throws: MathExpression.ValidationError.unevenOpeningClosingBracketNumber)
+    @Test(arguments: [
+        (Invalid.unevenBracketNumber, ValidationError.unevenOpeningClosingBracketNumber),
+        (Invalid.misplacedBrackets, ValidationError.misplacedBrackets)
+    ])
+    func malformedBracketsThrow(template: String, expectedError: ValidationError) {
+        #expect(throws: expectedError) { try MathExpression(formula(template)) }
     }
 
-    func testInvalidFormulaThrowsError_misplacedBrackets() {
-        let formula = String(format: Formula.ValidationTests.Invalid.misplacedBrackets, a, b, c, d, e)
-
-        assert(try MathExpression(formula), throws: MathExpression.ValidationError.misplacedBrackets)
+    @Test(arguments: [
+        (Invalid.misplacedSumAndClosingBracket, "+"),
+        (Invalid.misplacedSubtractionAndClosingBracket, "-"),
+        (Invalid.misplacedProductAndClosingBracket, "*"),
+        (Invalid.misplacedDivisionAndClosingBracket, "/"),
+        (Invalid.endsWithSum, "+"),
+        (Invalid.endsWithSubtraction, "-"),
+        (Invalid.endsWithProduct, "*"),
+        (Invalid.endsWithDivision, "/")
+    ])
+    func endingWithOperatorThrows(template: String, mathOperator: String) {
+        #expect(throws: ValidationError.endsWithOperator(mathOperator)) { try MathExpression(formula(template)) }
     }
 
-    func testInvalidFormulaThrowsError_misplacedSumAndClosingBracket() {
-        let formula = String(format: Formula.ValidationTests.Invalid.misplacedSumAndClosingBracket, a, b, c, d, e)
-
-        assert(try MathExpression(formula), throws: MathExpression.ValidationError.endsWithOperator("+"))
+    @Test(arguments: [
+        (Invalid.misplacedOpeningBracketAndProduct, "*"),
+        (Invalid.misplacedOpeningBracketAndDivision, "/"),
+        (Invalid.startsWithProduct, "*"),
+        (Invalid.startsWithDivision, "/")
+    ])
+    func startingWithMultiplicativeOperatorThrows(template: String, mathOperator: String) {
+        #expect(throws: ValidationError.startsWithNonSumOrSubtractionOperator(mathOperator)) {
+            try MathExpression(formula(template))
+        }
     }
 
-    func testInvalidFormulaThrowsError_misplacedSubtractionAndClosingBracket() {
-        let formula = String(format: Formula.ValidationTests.Invalid.misplacedSubtractionAndClosingBracket, a, b, c, d, e)
-
-        assert(try MathExpression(formula), throws: MathExpression.ValidationError.endsWithOperator("-"))
+    @Test(arguments: [
+        (Invalid.productFollowedByDivision, "*/"),
+        (Invalid.divisionFollowedByProduct, "/*"),
+        (Invalid.consecutiveProducts, "**"),
+        (Invalid.consecutiveDivisions, "//"),
+        (Invalid.sumFollowedByProduct, "+*"),
+        (Invalid.sumFollowedByDivision, "+/"),
+        (Invalid.subtractionFollowedByProduct, "-*"),
+        (Invalid.subtractionFollowedByDivision, "-/")
+    ])
+    func invalidConsecutiveOperatorsThrow(template: String, operators: String) {
+        #expect(throws: ValidationError.invalidConsecutiveOperators(operators)) { try MathExpression(formula(template)) }
     }
 
-    func testInvalidFormulaThrowsError_misplacedProductAndClosingBracket() {
-        let formula = String(format: Formula.ValidationTests.Invalid.misplacedProductAndClosingBracket, a, b, c, d, e)
-
-        assert(try MathExpression(formula), throws: MathExpression.ValidationError.endsWithOperator("*"))
+    @Test(arguments: [
+        (Invalid.numberBeforeOpeningBracket, "2("),
+        (Invalid.numberAfterClosingBracket, ")2"),
+        (Invalid.adjacentBrackets, ")(")
+    ])
+    func implicitMultiplicationThrows(template: String, offendingPair: String) {
+        #expect(throws: ValidationError.missingOperator(offendingPair)) { try MathExpression(formula(template)) }
     }
 
-    func testInvalidFormulaThrowsError_misplacedDivisionAndClosingBracket() {
-        let formula = String(format: Formula.ValidationTests.Invalid.misplacedDivisionAndClosingBracket, a, b, c, d, e)
+    // MARK: - Valid formulae
 
-        assert(try MathExpression(formula), throws: MathExpression.ValidationError.endsWithOperator("/"))
-    }
-
-    func testInvalidFormulaThrowsError_misplacedOpeningBracketAndProduct() {
-        let formula = String(format: Formula.ValidationTests.Invalid.misplacedOpeningBracketAndProduct, a, b, c, d, e)
-
-        assert(try MathExpression(formula), throws: MathExpression.ValidationError.startsWithNonSumOrSubtractionOperator("*"))
-    }
-
-    func testInvalidFormulaThrowsError_misplacedOpeningBracketAndDivision() {
-        let formula = String(format: Formula.ValidationTests.Invalid.misplacedOpeningBracketAndDivision, a, b, c, d, e)
-
-        assert(try MathExpression(formula), throws: MathExpression.ValidationError.startsWithNonSumOrSubtractionOperator("/"))
-    }
-
-    func testInvalidFormulaThrowsError_productFollowedByDivision() {
-        let formula = String(format: Formula.ValidationTests.Invalid.productFollowedByDivision, a, b, c, d, e)
-
-        assert(try MathExpression(formula), throws: MathExpression.ValidationError.invalidConsecutiveOperators("*/"))
-    }
-
-    func testInvalidFormulaThrowsError_divisionFollowedByProduct() {
-        let formula = String(format: Formula.ValidationTests.Invalid.divisionFollowedByProduct, a, b, c, d, e)
-
-        assert(try MathExpression(formula), throws: MathExpression.ValidationError.invalidConsecutiveOperators("/*"))
-    }
-
-    func testInvalidFormulaThrowsError_consecutiveProducts() {
-        let formula = String(format: Formula.ValidationTests.Invalid.consecutiveProducts, a, b, c, d, e)
-
-        assert(try MathExpression(formula), throws: MathExpression.ValidationError.invalidConsecutiveOperators("**"))
-    }
-
-    func testInvalidFormulaThrowsError_consecutiveDivisions() {
-        let formula = String(format: Formula.ValidationTests.Invalid.consecutiveDivisions, a, b, c, d, e)
-
-        assert(try MathExpression(formula), throws: MathExpression.ValidationError.invalidConsecutiveOperators("//"))
-    }
-
-    func testInvalidFormulaThrowsError_sumFollowedByProduct() {
-        let formula = String(format: Formula.ValidationTests.Invalid.sumFollowedByProduct, a, b, c, d, e)
-
-        assert(try MathExpression(formula), throws: MathExpression.ValidationError.invalidConsecutiveOperators("+*"))
-    }
-
-    func testInvalidFormulaThrowsError_sumFollowedByDivision() {
-        let formula = String(format: Formula.ValidationTests.Invalid.sumFollowedByDivision, a, b, c, d, e)
-
-        assert(try MathExpression(formula), throws: MathExpression.ValidationError.invalidConsecutiveOperators("+/"))
-    }
-
-    func testInvalidFormulaThrowsError_subtractionFollowedByProduct() {
-        let formula = String(format: Formula.ValidationTests.Invalid.subtractionFollowedByProduct, a, b, c, d, e)
-
-        assert(try MathExpression(formula), throws: MathExpression.ValidationError.invalidConsecutiveOperators("-*"))
-    }
-
-    func testInvalidFormulaThrowsError_subtractionFollowedByDivision() {
-        let formula = String(format: Formula.ValidationTests.Invalid.subtractionFollowedByDivision, a, b, c, d, e)
-
-        assert(try MathExpression(formula), throws: MathExpression.ValidationError.invalidConsecutiveOperators("-/"))
-    }
-
-    func testInvalidFormulaThrowsError_startsWithProduct() {
-        let formula = String(format: Formula.ValidationTests.Invalid.startsWithProduct, a, b, c, d, e)
-
-        assert(try MathExpression(formula), throws: MathExpression.ValidationError.startsWithNonSumOrSubtractionOperator("*"))
-    }
-
-    func testInvalidFormulaThrowsError_startsWithDivision() {
-        let formula = String(format: Formula.ValidationTests.Invalid.startsWithDivision, a, b, c, d, e)
-
-        assert(try MathExpression(formula), throws: MathExpression.ValidationError.startsWithNonSumOrSubtractionOperator("/"))
-    }
-
-    func testInvalidFormulaThrowsError_endsWithSum() {
-        let formula = String(format: Formula.ValidationTests.Invalid.endsWithSum, a, b, c, d, e)
-
-        assert(try MathExpression(formula), throws: MathExpression.ValidationError.endsWithOperator("+"))
-    }
-
-    func testInvalidFormulaThrowsError_endsWithSubtraction() {
-        let formula = String(format: Formula.ValidationTests.Invalid.endsWithSubtraction, a, b, c, d, e)
-
-        assert(try MathExpression(formula), throws: MathExpression.ValidationError.endsWithOperator("-"))
-    }
-
-    func testInvalidFormulaThrowsError_endsWithProduct() {
-        let formula = String(format: Formula.ValidationTests.Invalid.endsWithProduct, a, b, c, d, e)
-
-        assert(try MathExpression(formula), throws: MathExpression.ValidationError.endsWithOperator("*"))
-    }
-
-    func testInvalidFormulaThrowsError_endsWithDivision() {
-        let formula = String(format: Formula.ValidationTests.Invalid.endsWithDivision, a, b, c, d, e)
-
-        assert(try MathExpression(formula), throws: MathExpression.ValidationError.endsWithOperator("/"))
-    }
-
-    func testInvalidFormulaThrowsError_numberBeforeOpeningBracket() {
-        let formula = String(format: Formula.ValidationTests.Invalid.numberBeforeOpeningBracket, a, b)
-
-        assert(try MathExpression(formula), throws: MathExpression.ValidationError.missingOperator("2("))
-    }
-
-    func testInvalidFormulaThrowsError_numberAfterClosingBracket() {
-        let formula = String(format: Formula.ValidationTests.Invalid.numberAfterClosingBracket, a, b)
-
-        assert(try MathExpression(formula), throws: MathExpression.ValidationError.missingOperator(")2"))
-    }
-
-    func testInvalidFormulaThrowsError_adjacentBrackets() {
-        let formula = String(format: Formula.ValidationTests.Invalid.adjacentBrackets, a, b, c, d)
-
-        assert(try MathExpression(formula), throws: MathExpression.ValidationError.missingOperator(")("))
-    }
-
-    func testValidFormulaNotThrowingError_generic() {
-        let formula = String(format: Formula.ValidationTests.Valid.generic, a, b, c, d, e)
-
-        XCTAssertNoThrow(try MathExpression(formula))
-    }
-
-    func testValidFormulaNotThrowingError_consecutiveSubtractions() {
-        let formula = String(format: Formula.ValidationTests.Valid.consecutiveSubtractions, a, b, c, d, e)
-
-        XCTAssertNoThrow(try MathExpression(formula))
-    }
-
-    func testValidFormulaNotThrowingError_consecutiveSums() {
-        let formula = String(format: Formula.ValidationTests.Valid.consecutiveSums, a, b, c, d, e)
-
-        XCTAssertNoThrow(try MathExpression(formula))
-    }
-
-    func testValidFormulaNotThrowingError_consecutiveSumAndSubtraction() {
-        let formula = String(format: Formula.ValidationTests.Valid.consecutiveSumAndSubtraction, a, b, c, d, e)
-
-        XCTAssertNoThrow(try MathExpression(formula))
-    }
-
-    func testValidFormulaNotThrowingError_consecutiveSubtractionAndSum() {
-        let formula = String(format: Formula.ValidationTests.Valid.consecutiveSubtractionAndSum, a, b, c, d, e)
-
-        XCTAssertNoThrow(try MathExpression(formula))
-    }
-
-    func testValidFormulaNotThrowingError_negatedBracket() {
-        let formula = String(format: Formula.ValidationTests.Valid.negatedBracket, a, b)
-
-        XCTAssertNoThrow(try MathExpression(formula))
-    }
-
-    func testValidFormulaNotThrowingError_negatedBracketProduct() {
-        let formula = String(format: Formula.ValidationTests.Valid.negatedBracketProduct, a, b, c, d)
-
-        XCTAssertNoThrow(try MathExpression(formula))
-    }
-
-    func testValidFormulaNotThrowingError_numberBeforeParenthesizedProduct() {
-        let formula = String(format: Formula.ValidationTests.Valid.numberBeforeParenthesizedProduct, a, b, c)
-
-        XCTAssertNoThrow(try MathExpression(formula))
-    }
-
-    func testValidFormulaNotThrowingError_parenthesizedProductBeforeNumber() {
-        let formula = String(format: Formula.ValidationTests.Valid.parenthesizedProductBeforeNumber, a, b, c)
-
-        XCTAssertNoThrow(try MathExpression(formula))
+    @Test(arguments: [
+        Valid.generic,
+        Valid.consecutiveSubtractions,
+        Valid.consecutiveSums,
+        Valid.consecutiveSumAndSubtraction,
+        Valid.consecutiveSubtractionAndSum,
+        Valid.negatedBracket,
+        Valid.negatedBracketProduct,
+        Valid.numberBeforeParenthesizedProduct,
+        Valid.parenthesizedProductBeforeNumber
+    ])
+    func validFormulaDoesNotThrow(template: String) {
+        #expect(throws: Never.self) { try MathExpression(formula(template)) }
     }
 }

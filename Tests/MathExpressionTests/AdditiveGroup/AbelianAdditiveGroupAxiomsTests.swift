@@ -1,11 +1,12 @@
 //  Copyright © 2019 Pedro Daniel Prieto Martínez. Distributed under MIT License.
 
+import Foundation
 @testable import MathExpression
 import MathExpressionTestHelpers
-import XCTest
+import Testing
 
-class AbelianAdditiveGroupAxiomsTests: XCTestCase {
-    func testNeutralElement() throws {
+struct AbelianAdditiveGroupAxiomsTests {
+    @Test func neutralElement() throws {
         let a = Int16.random()
         let neutralElement: Int16 = .zero
 
@@ -13,11 +14,11 @@ class AbelianAdditiveGroupAxiomsTests: XCTestCase {
         let rightNeutralExpression = try MathExpression(String(format: Formula.AbelianAdditiveGroupAxiomsTests.neutralElement, a, neutralElement))
         let expectedResult = Double(a)
 
-        XCTAssertEqual(leftNeutralExpression.evaluate(), rightNeutralExpression.evaluate())
-        XCTAssertEqual(leftNeutralExpression.evaluate(), expectedResult)
+        #expect(leftNeutralExpression.evaluate() == rightNeutralExpression.evaluate())
+        #expect(leftNeutralExpression.evaluate() == expectedResult)
     }
 
-    func testInverse() throws {
+    @Test func inverse() throws {
         let a = Int16.random()
 
         let inverseExpression = try MathExpression(String(format: Formula.AbelianAdditiveGroupAxiomsTests.inverseElement, a))
@@ -25,12 +26,12 @@ class AbelianAdditiveGroupAxiomsTests: XCTestCase {
         let rightSumWithInverse = try MathExpression(String(format: Formula.AbelianAdditiveGroupAxiomsTests.rightInverse, a, a))
         let expectedResult = Double(a).negative
 
-        XCTAssertEqual(inverseExpression.evaluate(), expectedResult)
-        XCTAssertEqual(leftSumWithInverse.evaluate(), rightSumWithInverse.evaluate())
-        XCTAssertEqual(leftSumWithInverse.evaluate(), .zero)
+        #expect(inverseExpression.evaluate() == expectedResult)
+        #expect(leftSumWithInverse.evaluate() == rightSumWithInverse.evaluate())
+        #expect(leftSumWithInverse.evaluate() == .zero)
     }
 
-    func testAssociativity() throws {
+    @Test func associativity() throws {
         let a = Int16.random()
         let b = Int16.random()
         let c = Int16.random()
@@ -39,11 +40,11 @@ class AbelianAdditiveGroupAxiomsTests: XCTestCase {
         let rightAssociativityExpression = try MathExpression(String(format: Formula.AbelianAdditiveGroupAxiomsTests.rightAssociativity, a, b, c))
         let expectedResult = Double(a) + Double(b) + Double(c)
 
-        XCTAssertEqual(leftAssociativityExpression.evaluate(), rightAssociativityExpression.evaluate())
-        XCTAssertEqual(leftAssociativityExpression.evaluate(), expectedResult)
+        #expect(leftAssociativityExpression.evaluate() == rightAssociativityExpression.evaluate())
+        #expect(leftAssociativityExpression.evaluate() == expectedResult)
     }
 
-    func testCommutativity() throws {
+    @Test func commutativity() throws {
         let a = Int16.random()
         let b = Int16.random()
 
@@ -51,7 +52,7 @@ class AbelianAdditiveGroupAxiomsTests: XCTestCase {
         let secondExpression = try MathExpression(String(format: Formula.AbelianAdditiveGroupAxiomsTests.commutativity, b, a))
         let expectedResult = Double(a) + Double(b)
 
-        XCTAssertEqual(firstExpression.evaluate(), secondExpression.evaluate())
-        XCTAssertEqual(firstExpression.evaluate(), expectedResult)
+        #expect(firstExpression.evaluate() == secondExpression.evaluate())
+        #expect(firstExpression.evaluate() == expectedResult)
     }
 }

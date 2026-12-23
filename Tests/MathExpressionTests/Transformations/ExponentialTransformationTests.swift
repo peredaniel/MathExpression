@@ -1,8 +1,9 @@
 //  Copyright © 2019 Pedro Daniel Prieto Martínez. Distributed under MIT License.
 
+import Foundation
 @testable import MathExpression
 import MathExpressionTestHelpers
-import XCTest
+import Testing
 
 // These tests intend to show that we can define mathematical functions as the transformation passed to the
 // expression... with some drawbacks. The most important fact to remember is that transformations are applied
@@ -16,7 +17,7 @@ import XCTest
 // Negative bases will always return a negative result, independently of the exponent, since subtractions are processed first.
 // Negative exponents must be explicitly expressed as '1 / (a ^ b)', with b >= 0.
 
-class ExponentialTransformationTests: XCTestCase {
+struct ExponentialTransformationTests {
     let transformation: @Sendable (String) -> Double = { string in
         let splitString = string.split(separator: "^").map { String($0) }
         guard splitString.count == 2,
@@ -27,7 +28,7 @@ class ExponentialTransformationTests: XCTestCase {
 
     // MARK: - Satisfied identities
 
-    func testSimpleAdditionOfExponentials() throws {
+    @Test func simpleAdditionOfExponentials() throws {
         let a = Int16.random(in: 0...100)
         let b = Int16.random(in: 1...4)
         let c = Int16.random(in: 0...8)
@@ -35,10 +36,10 @@ class ExponentialTransformationTests: XCTestCase {
 
         let expression = try MathExpression("(\(a) ^ \(b)) + (\(c) ^ \(d))", transformation: transformation)
         let expectedResult = pow(Double(a), Double(b)) + pow(Double(c), Double(d))
-        XCTAssertEqual(expression.evaluate(), expectedResult)
+        #expect(expression.evaluate() == expectedResult)
     }
 
-    func testAdditionOfExponents() throws {
+    @Test func additionOfExponents() throws {
         let a = Int16.random(in: 0...10)
         let b = Int16.random(in: 1...7)
         let c = Int16.random(in: 1...7)
@@ -46,21 +47,21 @@ class ExponentialTransformationTests: XCTestCase {
         let expression = try MathExpression("(\(a)^\(b)) * (\(a)^\(c))", transformation: transformation)
         let expandedExpression = try MathExpression("\(a) ^ (\(b) + \(c))", transformation: transformation)
         let expectedResult = pow(Double(a), Double(b) + Double(c))
-        XCTAssertEqual(expression.evaluate(), expandedExpression.evaluate())
-        XCTAssertEqual(expression.evaluate(), expectedResult)
+        #expect(expression.evaluate() == expandedExpression.evaluate())
+        #expect(expression.evaluate() == expectedResult)
     }
 
-    func testAdditionOfBases() throws {
+    @Test func additionOfBases() throws {
         let a = Int16.random(in: 0...50)
         let b = Int16.random(in: 0...50)
         let c = Int16.random(in: 1...5)
 
         let expression = try MathExpression("(\(a) + \(b)) ^ \(c)", transformation: transformation)
         let expectedResult = pow(Double(a) + Double(b), Double(c))
-        XCTAssertEqual(expression.evaluate(), expectedResult)
+        #expect(expression.evaluate() == expectedResult)
     }
 
-    func testSimpleProductOfBasesExponentials() throws {
+    @Test func simpleProductOfBasesExponentials() throws {
         let a = Int16.random(in: 0...50)
         let b = Int16.random(in: 1...5)
         let c = Int16.random(in: 0...10)
@@ -68,10 +69,10 @@ class ExponentialTransformationTests: XCTestCase {
 
         let expression = try MathExpression("(\(a)^\(b)) * (\(c)^\(d))", transformation: transformation)
         let expectedResult = pow(Double(a), Double(b)) * pow(Double(c), Double(d))
-        XCTAssertEqual(expression.evaluate(), expectedResult)
+        #expect(expression.evaluate() == expectedResult)
     }
 
-    func testExponentialOfExponential() throws {
+    @Test func exponentialOfExponential() throws {
         let a = Int16.random(in: 0...10)
         let b = Int16.random(in: 0...7)
         let c = Int16.random(in: 1...7)
@@ -79,30 +80,30 @@ class ExponentialTransformationTests: XCTestCase {
         let expression = try MathExpression("(\(a) ^ \(b)) ^ \(c)", transformation: transformation)
         let expandedExpression = try MathExpression("\(a) ^ (\(b) * \(c))", transformation: transformation)
         let expectedResult = pow(pow(Double(a), Double(b)), Double(c))
-        XCTAssertEqual(expression.evaluate(), expandedExpression.evaluate())
-        XCTAssertEqual(expression.evaluate(), expectedResult)
+        #expect(expression.evaluate() == expandedExpression.evaluate())
+        #expect(expression.evaluate() == expectedResult)
     }
 
     // MARK: - Non-satisfied idendities
 
-    func testNegativeBaseWithEvenExponentGivesWrongResult() throws {
+    @Test func negativeBaseWithEvenExponentGivesWrongResult() throws {
         let a = Int16.random(in: -20...0) - 1
         let b = Int16.randomEven(in: 1...6)
 
         let expression = try MathExpression("\(a)^\(b)", transformation: transformation)
         let expectedResult = pow(Double(a), Double(b))
-        XCTAssertNotEqual(expression.evaluate(), expectedResult)
+        #expect(expression.evaluate() != expectedResult)
     }
 
-    func testNegativeExponentGivesWrongResult() throws {
+    @Test func negativeExponentGivesWrongResult() throws {
         let a = Int16.random(in: 0...20)
         let b = Int16.random(in: 1...6)
 
         let expression = try MathExpression("\(a)^(-\(b))", transformation: transformation)
         let expandedExpression = try MathExpression("1 / (\(a)^\(b))", transformation: transformation)
         let expectedResult = Double(1) / pow(Double(a), Double(b))
-        XCTAssertNotEqual(expression.evaluate(), expandedExpression.evaluate())
-        XCTAssertNotEqual(expression.evaluate(), expectedResult)
-        XCTAssertEqual(expandedExpression.evaluate(), expectedResult)
+        #expect(expression.evaluate() != expandedExpression.evaluate())
+        #expect(expression.evaluate() != expectedResult)
+        #expect(expandedExpression.evaluate() == expectedResult)
     }
 }

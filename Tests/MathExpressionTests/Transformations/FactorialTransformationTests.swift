@@ -1,16 +1,17 @@
 //  Copyright © 2019 Pedro Daniel Prieto Martínez. Distributed under MIT License.
 
+import Foundation
 @testable import MathExpression
 import MathExpressionTestHelpers
-import XCTest
+import Testing
 
-class FactorialTransformationTests: XCTestCase {
+struct FactorialTransformationTests {
     let transformation: @Sendable (String) -> Double = { string in
         guard string.last == "!", let number = Int(string.dropLast()) else { return .zero }
         return Double(number.factorial())
     }
 
-    func testProductOfAddition() throws {
+    @Test func productOfAddition() throws {
         let a = Int16.random()
         let b = Int.random(in: 0...10)
         let c = Int16.random()
@@ -20,10 +21,10 @@ class FactorialTransformationTests: XCTestCase {
         let expression = try MathExpression(formula, transformation: transformation)
         let expectedResult = (Double(a) + Double(b.factorial())) * (Double(c) + Double(d.factorial()))
 
-        XCTAssertEqual(expression.evaluate(), expectedResult)
+        #expect(expression.evaluate() == expectedResult)
     }
 
-    func testSquareOfAddition() throws {
+    @Test func squareOfAddition() throws {
         let a = Int16.random()
         let b = Int.random(in: 0...10)
 
@@ -31,10 +32,10 @@ class FactorialTransformationTests: XCTestCase {
         let expression = try MathExpression(formula, transformation: transformation)
         let expectedResult = pow(Double(a) + Double(b.factorial()), 2.0)
 
-        XCTAssertEqual(expression.evaluate(), expectedResult)
+        #expect(expression.evaluate() == expectedResult)
     }
 
-    func testProductOfSubtraction() throws {
+    @Test func productOfSubtraction() throws {
         let a = Int16.random()
         let b = Int.random(in: 0...10)
         let c = Int16.random()
@@ -44,10 +45,10 @@ class FactorialTransformationTests: XCTestCase {
         let expression = try MathExpression(formula, transformation: transformation)
         let expectedResult = (Double(a) - Double(b.factorial())) * (Double(c) - Double(d.factorial()))
 
-        XCTAssertEqual(expression.evaluate(), expectedResult)
+        #expect(expression.evaluate() == expectedResult)
     }
 
-    func testSquareOfSubtraction() throws {
+    @Test func squareOfSubtraction() throws {
         let a = Int16.random()
         let b = Int.random(in: 0...10)
 
@@ -55,10 +56,10 @@ class FactorialTransformationTests: XCTestCase {
         let expression = try MathExpression(formula, transformation: transformation)
         let expectedResult = pow(Double(a) - Double(b.factorial()), 2.0)
 
-        XCTAssertEqual(expression.evaluate(), expectedResult)
+        #expect(expression.evaluate() == expectedResult)
     }
 
-    func testProductOfAdditionWithSubtraction() throws {
+    @Test func productOfAdditionWithSubtraction() throws {
         let a = Int16.random()
         let b = Int.random(in: 0...10)
         let c = Int16.random()
@@ -68,10 +69,10 @@ class FactorialTransformationTests: XCTestCase {
         let expression = try MathExpression(formula, transformation: transformation)
         let expectedResult = (Double(a) + Double(b.factorial())) * (Double(c) - Double(d.factorial()))
 
-        XCTAssertEqual(expression.evaluate(), expectedResult)
+        #expect(expression.evaluate() == expectedResult)
     }
 
-    func testProductOfAdditionWithSubtractionIdentity() throws {
+    @Test func productOfAdditionWithSubtractionIdentity() throws {
         let a = Int16.random()
         let b = Int.random(in: 0...10)
 
@@ -79,10 +80,10 @@ class FactorialTransformationTests: XCTestCase {
         let expression = try MathExpression(formula, transformation: transformation)
         let expectedResult = pow(Double(a), 2.0) - pow(Double(b.factorial()), 2.0)
 
-        XCTAssertEqual(expression.evaluate(), expectedResult)
+        #expect(expression.evaluate() == expectedResult)
     }
 
-    func testDivisionOfAdditionWithSubtraction() throws {
+    @Test func divisionOfAdditionWithSubtraction() throws {
         let a = Int16.random()
         let b = Int.random(in: 0...10)
         let c = Int16.random()
@@ -92,10 +93,10 @@ class FactorialTransformationTests: XCTestCase {
         let expression = try MathExpression(formula, transformation: transformation)
         let expectedResult = (Double(a) + Double(b.factorial())) / (Double(c) - Double(d.factorial()))
 
-        XCTAssertEqual(expression.evaluate(), expectedResult)
+        #expect(expression.evaluate() == expectedResult)
     }
 
-    func testDivisionOfProductOfAdditionsWithProductOfSubtractions() throws {
+    @Test func divisionOfProductOfAdditionsWithProductOfSubtractions() throws {
         let a = Int16.random()
         let b = Int.random(in: 0...10)
         let c = Int16.random()
@@ -109,10 +110,10 @@ class FactorialTransformationTests: XCTestCase {
         let expression = try MathExpression(formula, transformation: transformation)
         let expectedResult = (Double(a) + Double(b.factorial())) * (Double(c) + Double(d.factorial())) / ((Double(e) - Double(f.factorial())) * (Double(g) - Double(h.factorial())))
 
-        XCTAssertEqual(expression.evaluate().rounded(toPlaces: 6), expectedResult.rounded(toPlaces: 6))
+        #expect(expression.evaluate().rounded(toPlaces: 6) == expectedResult.rounded(toPlaces: 6))
     }
 
-    func testDivisionOfCrossedProducts() throws {
+    @Test func divisionOfCrossedProducts() throws {
         let a = Int16.random()
         let b = Int.random(in: 0...10)
         let c = Int16.random()
@@ -126,13 +127,6 @@ class FactorialTransformationTests: XCTestCase {
         let expression = try MathExpression(formula, transformation: transformation)
         let expectedResult = (Double(a) + Double(b.factorial())) * (Double(c) - Double(d.factorial())) / ((Double(e) + Double(f.factorial())) * (Double(g) - Double(h.factorial())))
 
-        XCTAssertEqual(expression.evaluate().rounded(toPlaces: 6), expectedResult.rounded(toPlaces: 6))
-    }
-}
-
-private extension Int {
-    func factorial() -> Int {
-        guard self > 1 else { return 1 }
-        return self * (self - 1).factorial()
+        #expect(expression.evaluate().rounded(toPlaces: 6) == expectedResult.rounded(toPlaces: 6))
     }
 }

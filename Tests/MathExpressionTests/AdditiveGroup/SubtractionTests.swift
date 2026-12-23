@@ -1,41 +1,42 @@
 //  Copyright © 2019 Pedro Daniel Prieto Martínez. Distributed under MIT License.
 
+import Foundation
 @testable import MathExpression
 import MathExpressionTestHelpers
-import XCTest
+import Testing
 
-class SubtractionTests: XCTestCase {
-    func testSimpleSubtraction() {
+struct SubtractionTests {
+    @Test func simpleSubtraction() {
         let a = Int16.random()
         let b = Int16.random()
         let operation = Operation(
             String(format: Formula.SubtractionTests.simpleSubtraction, a, b),
             expectedResult: Double(a) - Double(b)
         )
-        XCTAssertEqual(operation.compute(), operation.expectedResult)
+        #expect(operation.compute() == operation.expectedResult)
     }
 
-    func testSimpleSubtractionWithParentheses() {
+    @Test func simpleSubtractionWithParentheses() {
         let a = Int16.random()
         let b = Int16.random()
         let operation = Operation(
             String(format: Formula.SubtractionTests.simpleSubtractionWithParentheses, a, b),
             expectedResult: Double(a) - Double(b)
         )
-        XCTAssertEqual(operation.compute(), operation.expectedResult)
+        #expect(operation.compute() == operation.expectedResult)
     }
 
-    func testSimpleSubtractionWithParenthesesWithInitialMinus() {
+    @Test func simpleSubtractionWithParenthesesWithInitialMinus() {
         let a = Int16.random()
         let b = Int16.random()
         let operation = Operation(
             String(format: Formula.SubtractionTests.simpleSubtractionWithParenthesesWithInitialMinus, a, b),
             expectedResult: Double(a).negative + Double(b)
         )
-        XCTAssertEqual(operation.compute(), operation.expectedResult)
+        #expect(operation.compute() == operation.expectedResult)
     }
 
-    func testComplicatedSubtraction() {
+    @Test func complicatedSubtraction() {
         let a = Int16.random()
         let b = Int16.random()
         let c = Int16.random()
@@ -43,19 +44,19 @@ class SubtractionTests: XCTestCase {
             String(format: Formula.SubtractionTests.complicatedSubtraction, a, b, c),
             expectedResult: Double(a) - Double(b) - Double(c)
         )
-        XCTAssertEqual(operation.compute(), operation.expectedResult)
+        #expect(operation.compute() == operation.expectedResult)
     }
 
-    func testNegativeSingleNumber() {
+    @Test func negativeSingleNumber() {
         let a = Int16.random()
         let operation = Operation(
             String(format: Formula.SubtractionTests.negativeSingleNumber, a),
             expectedResult: Double(a).negative
         )
-        XCTAssertEqual(operation.compute(), operation.expectedResult)
+        #expect(operation.compute() == operation.expectedResult)
     }
 
-    func testNegativeExpression() {
+    @Test func negativeExpression() {
         let a = Int16.random()
         let b = Int16.random()
         let c = Int16.random()
@@ -63,6 +64,6 @@ class SubtractionTests: XCTestCase {
             String(format: Formula.SubtractionTests.negativeExpressionWithInitialMinus, a, b, c),
             expectedResult: Double(a).negative - Double(b) - Double(c)
         )
-        XCTAssertEqual(operation.compute(), operation.expectedResult)
+        #expect(operation.compute() == operation.expectedResult)
     }
 }

@@ -1,20 +1,21 @@
 //  Copyright © 2019 Pedro Daniel Prieto Martínez. Distributed under MIT License.
 
+import Foundation
 import MathExpressionTestHelpers
-import XCTest
+import Testing
 
-class ProductTests: XCTestCase {
-    func testSimpleProduct() {
+struct ProductTests {
+    @Test func simpleProduct() {
         let a = Int16.random()
         let b = Int16.random()
         let operation = Operation(
             String(format: Formula.ProductTests.simpleProduct, a, b),
             expectedResult: Double(a) * Double(b)
         )
-        XCTAssertEqual(operation.compute(), operation.expectedResult)
+        #expect(operation.compute() == operation.expectedResult)
     }
 
-    func testComplicatedProduct() {
+    @Test func complicatedProduct() {
         let a = Int16.random()
         let b = Int16.random()
         let c = Int16.random()
@@ -23,20 +24,20 @@ class ProductTests: XCTestCase {
             String(format: Formula.ProductTests.complicatedProduct, a, b, c, d),
             expectedResult: Double(a) * Double(b) * Double(c) * Double(d)
         )
-        XCTAssertEqual(operation.compute(), operation.expectedResult)
+        #expect(operation.compute() == operation.expectedResult)
     }
 
-    func testSimpleProductWithParentheses() {
+    @Test func simpleProductWithParentheses() {
         let a = Int16.random()
         let b = Int16.random()
         let operation = Operation(
             String(format: Formula.ProductTests.simpleProductWithParentheses, a, b),
             expectedResult: Double(a) * Double(b)
         )
-        XCTAssertEqual(operation.compute(), operation.expectedResult)
+        #expect(operation.compute() == operation.expectedResult)
     }
 
-    func testComplicatedAdditionWithSingleParenthesis() {
+    @Test func complicatedAdditionWithSingleParenthesis() {
         let a = Int16.random()
         let b = Int16.random()
         let c = Int16.random()
@@ -45,10 +46,10 @@ class ProductTests: XCTestCase {
             String(format: Formula.ProductTests.complicatedProductWithSingleParenthesis, a, b, c, d),
             expectedResult: Double(a) * Double(b) * Double(c) * Double(d)
         )
-        XCTAssertEqual(operation.compute(), operation.expectedResult)
+        #expect(operation.compute() == operation.expectedResult)
     }
 
-    func testComplicatedProductWithMultipleParenthesis() {
+    @Test func complicatedProductWithMultipleParenthesis() {
         let a = Int16.random()
         let b = Int16.random()
         let c = Int16.random()
@@ -57,6 +58,6 @@ class ProductTests: XCTestCase {
             String(format: Formula.ProductTests.complicatedProductWithMultipleParenthesis, a, b, c, d),
             expectedResult: Double(a) * Double(b) * Double(c) * Double(d)
         )
-        XCTAssertEqual(operation.compute(), operation.expectedResult)
+        #expect(operation.compute() == operation.expectedResult)
     }
 }

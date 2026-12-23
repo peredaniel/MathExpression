@@ -1,7 +1,6 @@
 //  Copyright © 2019 Pedro Daniel Prieto Martínez. Distributed under MIT License.
 
 import Foundation
-@testable import MathExpression
 
 package final class RandomExpressionGenerator {
     package init() {}
@@ -44,49 +43,63 @@ package final class RandomExpressionGenerator {
         Formula.SubtractionTests.negativeExpressionWithInitialMinus: 3
     ]
 
+    /// The formulae sorted by template, since dictionary order changes between runs and would defeat seeding.
+    private lazy var sortedInputs: [(key: String, value: Int)] = inputs.sorted { $0.key < $1.key }
+
     package func generateRandomExpression(combining numberOfOperationsToCombine: Int) -> String {
+        var generator = SystemRandomNumberGenerator()
+        return generateRandomExpression(combining: numberOfOperationsToCombine, using: &generator)
+    }
+
+    package func generateRandomExpression<G: RandomNumberGenerator>(
+        combining numberOfOperationsToCombine: Int,
+        using generator: inout G
+    ) -> String {
         var expression = ""
         var openingBrackets = 0
 
         for index in 0..<numberOfOperationsToCombine {
             // We randomly select a formula from the preselected set.
-            guard let formulaPair = inputs.randomElement() else { continue }
+            guard let formulaPair = sortedInputs.randomElement(using: &generator) else { continue }
 
             // We randomly select an operator to connect with the previous formula (if any)
             if index > 0 {
-                expression += MathOperator.validationCases.randomElement()!.rawValue
+                expression += ["*", "/", "+", "-"].randomElement(using: &generator)!
             }
 
             // We generate the formula string with random number values using the auxiliary function.
-            let formula = generateString(for: formulaPair)
+            let formula = generateString(for: formulaPair, using: &generator)
 
             // We randomly add an opening bracket (30% chance), or we add it if there's a "-" at the beginning of the
             // formula to prevent a validation failure.
-            if UInt8.random(in: 0...100) <= 30 || formula.first == Character(MathOperator.subtraction.rawValue) {
-                expression += MathBrackets.parenthesis.opening
+            if UInt8.random(in: 0...100, using: &generator) <= 30 || formula.first == "-" {
+                expression += "("
                 openingBrackets += 1
             }
 
             expression += formula
 
             // If there's any open bracket, we randomly add a closing bracket (30% chance).
-            if openingBrackets > 0, UInt8.random(in: 0...10) <= 30 {
-                expression += MathBrackets.parenthesis.closing
+            if openingBrackets > 0, UInt8.random(in: 0...10, using: &generator) <= 30 {
+                expression += ")"
                 openingBrackets -= 1
             }
         }
 
         // In case there is still any open bracket without counterpart, we add closing brackets to match.
-        expression += String(repeating: Character(MathBrackets.parenthesis.closing), count: openingBrackets)
+        expression += String(repeating: ")", count: openingBrackets)
 
         return expression
     }
 
-    private func generateString(for formula: (key: String, value: Int)) -> String {
+    private func generateString<G: RandomNumberGenerator>(
+        for formula: (key: String, value: Int),
+        using generator: inout G
+    ) -> String {
         var args: [Int16] = []
 
         for _ in 0..<formula.value {
-            args.append(Int16.randomExcludingZero())
+            args.append(Int16.randomExcludingZero(using: &generator))
         }
 
         return String(format: formula.key, args)
