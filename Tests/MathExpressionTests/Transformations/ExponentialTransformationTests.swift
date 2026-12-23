@@ -84,7 +84,19 @@ struct ExponentialTransformationTests {
         #expect(expression.evaluate() == expectedResult)
     }
 
-    // MARK: - Non-satisfied idendities
+    @Test func negativeExponent() throws {
+        let a = Int16.random(in: 0...20)
+        let b = Int16.random(in: 1...6)
+
+        // The bracket's value is spliced into the operand, so the transformation receives `a^-b`.
+        let expression = try MathExpression("\(a)^(-\(b))", transformation: transformation)
+        let expandedExpression = try MathExpression("1 / (\(a)^\(b))", transformation: transformation)
+        let expectedResult = Double(1) / pow(Double(a), Double(b))
+        #expect(expression.evaluate() == expandedExpression.evaluate())
+        #expect(expression.evaluate() == expectedResult)
+    }
+
+    // MARK: - Non-satisfied identities
 
     @Test func negativeBaseWithEvenExponentGivesWrongResult() throws {
         let a = Int16.random(in: -20...0) - 1
@@ -93,17 +105,5 @@ struct ExponentialTransformationTests {
         let expression = try MathExpression("\(a)^\(b)", transformation: transformation)
         let expectedResult = pow(Double(a), Double(b))
         #expect(expression.evaluate() != expectedResult)
-    }
-
-    @Test func negativeExponentGivesWrongResult() throws {
-        let a = Int16.random(in: 0...20)
-        let b = Int16.random(in: 1...6)
-
-        let expression = try MathExpression("\(a)^(-\(b))", transformation: transformation)
-        let expandedExpression = try MathExpression("1 / (\(a)^\(b))", transformation: transformation)
-        let expectedResult = Double(1) / pow(Double(a), Double(b))
-        #expect(expression.evaluate() != expandedExpression.evaluate())
-        #expect(expression.evaluate() != expectedResult)
-        #expect(expandedExpression.evaluate() == expectedResult)
     }
 }

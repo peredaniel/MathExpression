@@ -31,7 +31,7 @@ struct SubtractionTests {
         let b = Int16.random()
         let operation = Operation(
             String(format: Formula.SubtractionTests.simpleSubtractionWithParenthesesWithInitialMinus, a, b),
-            expectedResult: Double(a).negative + Double(b)
+            expectedResult: -Double(a) + Double(b)
         )
         #expect(operation.compute() == operation.expectedResult)
     }
@@ -51,7 +51,7 @@ struct SubtractionTests {
         let a = Int16.random()
         let operation = Operation(
             String(format: Formula.SubtractionTests.negativeSingleNumber, a),
-            expectedResult: Double(a).negative
+            expectedResult: -Double(a)
         )
         #expect(operation.compute() == operation.expectedResult)
     }
@@ -62,7 +62,7 @@ struct SubtractionTests {
         let c = Int16.random()
         let operation = Operation(
             String(format: Formula.SubtractionTests.negativeExpressionWithInitialMinus, a, b, c),
-            expectedResult: Double(a).negative - Double(b) - Double(c)
+            expectedResult: -Double(a) - Double(b) - Double(c)
         )
         #expect(operation.compute() == operation.expectedResult)
     }

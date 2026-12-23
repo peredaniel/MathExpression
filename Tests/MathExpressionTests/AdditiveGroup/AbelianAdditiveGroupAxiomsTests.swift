@@ -24,7 +24,7 @@ struct AbelianAdditiveGroupAxiomsTests {
         let inverseExpression = try MathExpression(String(format: Formula.AbelianAdditiveGroupAxiomsTests.inverseElement, a))
         let leftSumWithInverse = try MathExpression(String(format: Formula.AbelianAdditiveGroupAxiomsTests.leftInverse, a, a))
         let rightSumWithInverse = try MathExpression(String(format: Formula.AbelianAdditiveGroupAxiomsTests.rightInverse, a, a))
-        let expectedResult = Double(a).negative
+        let expectedResult = -Double(a)
 
         #expect(inverseExpression.evaluate() == expectedResult)
         #expect(leftSumWithInverse.evaluate() == rightSumWithInverse.evaluate())
