@@ -16,6 +16,9 @@ extension MathExpression {
     /// ```
     public struct ValidationError: Error, Sendable, Equatable, CustomStringConvertible {
         /// The kinds of problem that make a string invalid.
+        ///
+        /// New reasons may be added in minor releases, for example when new syntax is supported. Include a `default`
+        /// case when you switch over a reason, so your code keeps compiling when that happens.
         public enum Reason: Sendable, Equatable {
             /// The expression, or a pair of parentheses, contains nothing.
             case emptyExpression
@@ -33,9 +36,9 @@ extension MathExpression {
             /// The expression, or a parenthesized part of it, ends with an operator. The associated value is the
             /// operator.
             case endsWithOperator(String)
-            /// A number touches a bracket, or two brackets touch, with no operator between them, as in
-            /// `2(3 + 4)`. Implicit multiplication is not supported. The associated value is the offending pair of
-            /// characters.
+            /// A number touches a bracket, two brackets touch, or two numbers are separated only by whitespace, with
+            /// no operator between them, as in `2(3 + 4)` or `1 2`. Implicit multiplication is not supported. The
+            /// associated value is the offending pair of characters, without the whitespace.
             case missingOperator(String)
         }
 
@@ -53,7 +56,7 @@ extension MathExpression {
         /// | ``Reason/invalidConsecutiveOperators(_:)`` | Both operators, and any whitespace between them. |
         /// | ``Reason/startsWithNonSumOrSubtractionOperator(_:)`` | The operator. |
         /// | ``Reason/endsWithOperator(_:)`` | The operator. |
-        /// | ``Reason/missingOperator(_:)`` | The two characters that touch. |
+        /// | ``Reason/missingOperator(_:)`` | The two characters, and any whitespace between them. |
         public let range: Range<String.Index>
 
         public init(reason: Reason, range: Range<String.Index>) {

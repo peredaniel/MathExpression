@@ -130,7 +130,7 @@ private extension ExpressionParser {
                 try startFactor(after: next)
             default:
                 try validateNoImplicitMultiplication(before: next)
-                let word = scanWord()
+                let word = try scanWord()
                 frames[frames.count - 1].parts.append(.text(word))
                 frames[frames.count - 1].lastCharacter = word.last
             }
@@ -219,8 +219,8 @@ private extension ExpressionParser {
     /// allowed next to a bracket, because a transformation may give it a meaning, as in `2^(1 + 2)`.
     func validateNoImplicitMultiplication(before next: Character) throws(ValidationError) {
         guard let previous = frames[frames.count - 1].lastCharacter else { return }
-        let touches = next == "(" ? previous == ")" || Self.touchesBracket(previous)
-            : previous == ")" && Self.touchesBracket(next)
+        let touches = next == "(" ? previous == ")" || Self.isNumberCharacter(previous)
+            : previous == ")" && Self.isNumberCharacter(next)
         if touches {
             throw error(.missingOperator(String([previous, next])), at: index - 1, through: index)
         }
@@ -228,13 +228,20 @@ private extension ExpressionParser {
 
     /// Reads characters up to the next operator or bracket. A sign right after the exponent marker of a
     /// number, as in `1e-5`, is part of the number rather than an operator.
-    mutating func scanWord() -> String {
+    ///
+    /// Whitespace inside a word is dropped, so `unit price` reads as `unitprice`, but two numbers separated only by
+    /// whitespace, as in `1 2`, are rejected: they are almost always a missing operator, not `12`.
+    mutating func scanWord() throws(ValidationError) -> String {
         let start = index
         while let next = current, next != "(", next != ")" {
             if next == "*" || next == "/" { break }
             if next == "+" || next == "-" {
                 let followedByDigit = index + 1 < characters.count && characters[index + 1].isASCIIDigit
                 guard followedByDigit, Self.isMantissaWithExponentMarker(characters[start..<index]) else { break }
+            }
+            if index > start, Self.isNumberCharacter(characters[index - 1]), Self.isNumberCharacter(next),
+               input.index(after: positions[index - 1]) != positions[index] {
+                throw error(.missingOperator(String([characters[index - 1], next])), at: index - 1, through: index)
             }
             index += 1
         }
@@ -249,8 +256,9 @@ private extension ExpressionParser {
         character == "+" || character == "-" || character == "*" || character == "/"
     }
 
-    /// Whether the character would be read as part of a number if it were placed next to a bracket.
-    static func touchesBracket(_ character: Character) -> Bool {
+    /// Whether the character is part of a number: a digit or a decimal point. Such a character can't touch a
+    /// bracket, or another number across whitespace, without an operator in between.
+    static func isNumberCharacter(_ character: Character) -> Bool {
         character.isNumber || character == "."
     }
 

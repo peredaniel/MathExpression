@@ -44,7 +44,13 @@ struct ParsingTests {
         ("1) + (2", .misplacedBrackets),
         ("()", .emptyExpression),
         ("1 + ()", .emptyExpression),
-        (" \t\n", .emptyExpression)
+        (" \t\n", .emptyExpression),
+        // Numbers separated only by whitespace are a missing operator, not one number.
+        ("1 2", .missingOperator("12")),
+        ("3.5 4", .missingOperator("54")),
+        ("1\t2", .missingOperator("12")),
+        ("12 * 3 4", .missingOperator("34")),
+        ("1 .5", .missingOperator("1."))
     ])
     func rejectsMalformedInput(input: String, expected: MathExpression.ValidationError.Reason) {
         #expect(validationError(input)?.reason == expected)
@@ -58,6 +64,10 @@ struct ParsingTests {
         ("x^(0 - 2)", "x^-2"),
         ("(1 / 100000000000000000000)^x", "1e-20^x"),
         ("ab_cd", "ab_cd"),
+        // Whitespace inside a word is dropped, unless it separates two numbers.
+        ("unit price", "unitprice"),
+        ("x 1", "x1"),
+        ("2 x", "2x"),
         ("inf", "inf"),
         ("0x10", "0x10")
     ])

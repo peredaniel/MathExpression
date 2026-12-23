@@ -28,8 +28,11 @@ Any other operand, such as `x`, `price_1`, `inf` or `2^3`, isn't a number: the t
 
 ## Whitespace
 
-Whitespace, including tabs and line breaks, is ignored everywhere. That includes whitespace inside an operand, so
-`1 2` reads as `12`.
+Whitespace, including tabs and line breaks, is ignored, with one exception: two numbers separated only by whitespace,
+such as `1 2`, throw ``MathExpression/ValidationError/Reason-swift.enum/missingOperator(_:)``, because an operator is
+almost certainly missing.
+
+Whitespace inside a name is dropped, so `unit price` reaches the transformation as `unitprice`.
 
 ## Order of operations
 

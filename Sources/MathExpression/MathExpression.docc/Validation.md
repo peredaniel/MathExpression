@@ -40,7 +40,7 @@ do {
 | ``MathExpression/ValidationError/Reason-swift.enum/invalidConsecutiveOperators(_:)`` | A product or division follows another operator. | `2 + * 3` | `+ *` |
 | ``MathExpression/ValidationError/Reason-swift.enum/startsWithNonSumOrSubtractionOperator(_:)`` | The expression, or a parenthesized part, starts with `*` or `/`. | `(/ 2)` | `/` |
 | ``MathExpression/ValidationError/Reason-swift.enum/endsWithOperator(_:)`` | The expression, or a parenthesized part, ends with an operator. | `(1 + 2 -)` | `-` |
-| ``MathExpression/ValidationError/Reason-swift.enum/missingOperator(_:)`` | A number touches a bracket, or two brackets touch. | `2 (3 + 4)` | `2 (` |
+| ``MathExpression/ValidationError/Reason-swift.enum/missingOperator(_:)`` | A number touches a bracket, two brackets touch, or two numbers are separated only by whitespace. | `2 (3 + 4)`, `12 34` | `2 (`, `2 3` |
 
 The range never starts or ends with whitespace, except for an input that is nothing but whitespace: then it covers
 the whole input.
@@ -49,6 +49,12 @@ A sign after an operator isn't an error: `2 * -3` and `2 - -3` are valid. See <d
 
 Implicit multiplication isn't supported, so `2(3 + 4)` must be written `2 * (3 + 4)`. Other text may touch a
 bracket, because a transformation may give it a meaning: `2^(1 + 2)` is valid. See <doc:Transformations>.
+
+## New reasons in future releases
+
+New reasons may be added in minor releases, for example when new syntax is supported. Include a `default` case when
+you switch over ``MathExpression/ValidationError/reason``, as in the example above, so your code keeps compiling when
+that happens.
 
 ## Which error is reported
 

@@ -81,6 +81,8 @@ do {
 }
 ```
 
+New reasons may be added in minor 2.x releases, so keep a `default` case in switches over `error.reason`, as above.
+
 If you keep `catch let error as MathExpression.ValidationError`, it still compiles, with an "'as' test is always
 true" warning. A generic `catch` after it never runs any more, so you can remove it along with the cast.
 
@@ -124,7 +126,7 @@ where you used `MathExpression.ValidationError`. `Reason` is `Equatable`, so you
 
 2.0 rejects implicit multiplication, such as `2(3 + 4)`, with the new reason `missingOperator(String)`. In 1.x, those
 expressions were evaluated wrongly: `2(3 + 4)` returned `27`. A `switch` over the reason that lists every case needs a
-new one:
+new one, unless it already has a `default` case:
 
 ```swift
 case .missingOperator(let characters):
@@ -183,6 +185,9 @@ these results, they now change:
 | `(0 - 5) * 2`, in locales such as Swedish | `0` | `-10` |
 | `1\t+ 2` (with a tab) | `2` | `3` |
 | `2(3 + 4)` | `27` | Throws `missingOperator` |
+
+Two numbers separated only by whitespace are now rejected with `missingOperator` too: 1.x read `1 2` as `12`.
+Whitespace inside names is still dropped, so `unit price` reaches your transformation as `unitprice`.
 
 Divisions and subtractions are now evaluated strictly from left to right, as Swift does: `a / b / c` is `(a / b) / c`,
 not `a / (b * c)`. That can change the last digit of a result.
@@ -243,6 +248,6 @@ keep it and evaluate it again instead.
 1. Install with Swift Package Manager, version 2.0.0 or later, on Xcode 16 or later.
 2. Switch over `error.reason` instead of `error`, and remove casts to `MathExpression.ValidationError` in `catch`
    clauses.
-3. Handle `missingOperator`, or use `error.message`.
+3. Handle `missingOperator`, or use `error.message`, and keep a `default` case in switches over `error.reason`.
 4. Declare stored transformations `@Sendable`, and have them capture immutable copies of the values they read.
 5. Check whether your app depends on any of the [behaviour changes](#behaviour-changes).
