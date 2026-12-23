@@ -203,7 +203,7 @@ swift build
 swift test
 ```
 
-Tests use [Swift Testing](https://developer.apple.com/documentation/testing). Besides the unit tests, `PropertyTests` generates thousands of random expressions from fixed seeds and checks each against a value computed independently of the parser, and checks that arbitrary input never crashes. Running them from the command line requires Xcode to be the active developer directory (`xcode-select -s /Applications/Xcode.app`), not just the Command Line Tools.
+Tests use [Swift Testing](https://developer.apple.com/documentation/testing). CI runs them on macOS, on the iOS simulator, and on Linux with both Swift 6.0 (the oldest version the package supports) and the latest release. Besides the unit tests, `PropertyTests` generates thousands of random expressions from fixed seeds and checks each against a value computed independently of the parser, and checks that arbitrary input never crashes. Running them from the command line requires Xcode to be the active developer directory (`xcode-select -s /Applications/Xcode.app`), not just the Command Line Tools.
 
 ### Code styling guide and formatter
 

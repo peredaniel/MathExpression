@@ -20,7 +20,7 @@
 * Migrated the unit tests to Swift Testing, and added property-based tests that check thousands of generated expressions against an independently computed value.
 * Added DocC documentation, hosted on the Swift Package Index, with doc comments for the whole public API.
 * Replaced the performance tests with a separate `Benchmarks` package built on [Benchmark](https://github.com/ordo-one/benchmark).
-* Added GitHub Actions CI.
+* Added GitHub Actions CI, including tests on Linux with Swift 6.0 and the latest Swift release.
 * Rebuilt the example app with modern SwiftUI (Observation, `NavigationStack`), Swift 6 and iOS 17, in its own Xcode project under `Example/`.
 
 #### Breaking changes

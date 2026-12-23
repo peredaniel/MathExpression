@@ -35,6 +35,22 @@ jobs:
           print(f"| **Total** | **{100 * covered / total:.1f}%** |")
           PY
 
+  test-linux:
+    name: Test (Linux, Swift ${{ matrix.swift }})
+    runs-on: ubuntu-latest
+    container: swift:${{ matrix.swift }}
+    strategy:
+      fail-fast: false
+      matrix:
+        # The oldest Swift version Package.swift supports, and the newest release.
+        swift: ["6.0", "latest"]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Show Swift version
+        run: swift --version
+      - name: Run tests
+        run: swift test
+
   test-ios:
     name: Test (iOS Simulator)
     runs-on: macos-latest
