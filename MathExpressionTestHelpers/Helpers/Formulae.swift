@@ -120,6 +120,11 @@ enum Formula {
             static let endsWithSubtraction = "(%d + %d) * (%d / (%d - %d)) -"
             static let endsWithProduct = "(%d + %d) * (%d / (%d - %d)) *"
             static let endsWithDivision = "(%d + %d) * (%d / (%d - %d)) /"
+            // The operand adjacent to the bracket is a fixed literal so the thrown
+            // `.missingOperator` associated value is deterministic regardless of the random operands.
+            static let numberBeforeOpeningBracket = "2(%d + %d)"
+            static let numberAfterClosingBracket = "(%d + %d)2"
+            static let adjacentBrackets = "(%d + %d)(%d + %d)"
         }
 
         enum Valid {
@@ -128,6 +133,10 @@ enum Formula {
             static let consecutiveSums = "(%d + + %d) * (%d / (%d - %d))"
             static let consecutiveSumAndSubtraction = "(%d + %d) * (%d / (%d + - %d))"
             static let consecutiveSubtractionAndSum = "(%d + %d) * (%d / (%d - + %d))"
+            static let negatedBracket = "- (%d + %d)"
+            static let negatedBracketProduct = "- (%d + %d) * (%d + %d)"
+            static let numberBeforeParenthesizedProduct = "%d * (%d + %d)"
+            static let parenthesizedProductBeforeNumber = "(%d + %d) * %d"
         }
     }
 }

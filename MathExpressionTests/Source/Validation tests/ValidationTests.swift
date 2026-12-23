@@ -163,6 +163,24 @@ class ValidationTests: XCTestCase {
         assert(try MathExpression(formula), throws: MathExpression.ValidationError.endsWithOperator("/"))
     }
 
+    func testInvalidFormulaThrowsError_numberBeforeOpeningBracket() {
+        let formula = String(format: Formula.ValidationTests.Invalid.numberBeforeOpeningBracket, a, b)
+
+        assert(try MathExpression(formula), throws: MathExpression.ValidationError.missingOperator("2("))
+    }
+
+    func testInvalidFormulaThrowsError_numberAfterClosingBracket() {
+        let formula = String(format: Formula.ValidationTests.Invalid.numberAfterClosingBracket, a, b)
+
+        assert(try MathExpression(formula), throws: MathExpression.ValidationError.missingOperator(")2"))
+    }
+
+    func testInvalidFormulaThrowsError_adjacentBrackets() {
+        let formula = String(format: Formula.ValidationTests.Invalid.adjacentBrackets, a, b, c, d)
+
+        assert(try MathExpression(formula), throws: MathExpression.ValidationError.missingOperator(")("))
+    }
+
     func testValidFormulaNotThrowingError_generic() {
         let formula = String(format: Formula.ValidationTests.Valid.generic, a, b, c, d, e)
 
@@ -189,6 +207,30 @@ class ValidationTests: XCTestCase {
 
     func testValidFormulaNotThrowingError_consecutiveSubtractionAndSum() {
         let formula = String(format: Formula.ValidationTests.Valid.consecutiveSubtractionAndSum, a, b, c, d, e)
+
+        XCTAssertNoThrow(try MathExpression(formula))
+    }
+
+    func testValidFormulaNotThrowingError_negatedBracket() {
+        let formula = String(format: Formula.ValidationTests.Valid.negatedBracket, a, b)
+
+        XCTAssertNoThrow(try MathExpression(formula))
+    }
+
+    func testValidFormulaNotThrowingError_negatedBracketProduct() {
+        let formula = String(format: Formula.ValidationTests.Valid.negatedBracketProduct, a, b, c, d)
+
+        XCTAssertNoThrow(try MathExpression(formula))
+    }
+
+    func testValidFormulaNotThrowingError_numberBeforeParenthesizedProduct() {
+        let formula = String(format: Formula.ValidationTests.Valid.numberBeforeParenthesizedProduct, a, b, c)
+
+        XCTAssertNoThrow(try MathExpression(formula))
+    }
+
+    func testValidFormulaNotThrowingError_parenthesizedProductBeforeNumber() {
+        let formula = String(format: Formula.ValidationTests.Valid.parenthesizedProductBeforeNumber, a, b, c)
 
         XCTAssertNoThrow(try MathExpression(formula))
     }

@@ -10,6 +10,7 @@ public struct MathExpression {
         case invalidConsecutiveOperators(String)
         case startsWithNonSumOrSubtractionOperator(String)
         case endsWithOperator(String)
+        case missingOperator(String)
     }
 
     private let formula: MathFormula
@@ -63,7 +64,8 @@ extension MathExpression.ValidationError: Equatable {
             return true
         case (.invalidConsecutiveOperators(let lhsValue), .invalidConsecutiveOperators(let rhsValue)),
             (.startsWithNonSumOrSubtractionOperator(let lhsValue), .startsWithNonSumOrSubtractionOperator(let rhsValue)),
-            (.endsWithOperator(let lhsValue), .endsWithOperator(let rhsValue)):
+            (.endsWithOperator(let lhsValue), .endsWithOperator(let rhsValue)),
+            (.missingOperator(let lhsValue), .missingOperator(let rhsValue)):
             return lhsValue == rhsValue
         default:
             return false
