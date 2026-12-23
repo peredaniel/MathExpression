@@ -23,10 +23,3 @@ extension MathExpression.ValidationError {
         }
     }
 }
-
-extension Error {
-    /// The message to show for an error thrown while building a `MathExpression`.
-    var validationMessage: String {
-        (self as? MathExpression.ValidationError)?.message ?? localizedDescription
-    }
-}

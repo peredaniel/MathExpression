@@ -90,6 +90,23 @@ struct ValidationTests {
         #expect(throws: ValidationError.missingOperator(offendingPair)) { try MathExpression(formula(template)) }
     }
 
+    /// Compiles only while `MathExpression.init` uses typed throws: `error` is a `ValidationError`, so the
+    /// `switch` is exhaustive without a cast.
+    @Test func initializerThrowsTypedValidationError() {
+        do {
+            _ = try MathExpression(formula(Invalid.numberBeforeOpeningBracket))
+            Issue.record("Expected a validation error")
+        } catch {
+            switch error {
+            case .missingOperator(let offendingPair):
+                #expect(offendingPair == "2(")
+            case .emptyExpression, .misplacedBrackets, .unevenOpeningClosingBracketNumber,
+                 .invalidConsecutiveOperators, .startsWithNonSumOrSubtractionOperator, .endsWithOperator:
+                Issue.record("Unexpected validation error: \(error)")
+            }
+        }
+    }
+
     // MARK: - Valid formulae
 
     @Test(arguments: [
