@@ -199,7 +199,7 @@ This repository includes an iOS example app (SwiftUI, iOS 17+) with a couple of 
 
 ### Calculator
 
-The first (and more obvious) use case for this library is a calculator app, similar to the iOS or macOS calculator app in non-scientific display. The input is restricted to the operations already built-in in the framework (namely sum, subtraction, product and division), with the option to add parentheses and change the sign of the input. Additionally, the calculator displays the complete operation on top of the current input whenever a new operation or the `=` button is tapped, and shows validation errors right below the result.
+The first (and more obvious) use case for this library is a calculator app, similar to the iOS or macOS calculator app in non-scientific display. The input is restricted to the operations already built-in in the framework (namely sum, subtraction, product and division), with the option to add parentheses and change the sign of the input. Additionally, the calculator displays the complete operation on top of the current input whenever a new operation or the `=` button is tapped, and shows validation errors right below the result. It behaves like the iOS calculator: an operator after `=` continues from the result, a second operator replaces the first, and a number or bracket right after `)` multiplies, as in `(2)3`.
 
 ### Evaluator
 
