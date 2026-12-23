@@ -25,6 +25,8 @@
 
 #### Breaking changes
 
+See the [migration guide](Documentation/MIGRATION_GUIDE.md) for how to update your code.
+
 * Removed CocoaPods (`MathExpression.podspec`) and Carthage support (the Xcode project and its shared framework schemes).
 * The `transformation` parameter of `MathExpression.init(_:transformation:)` is now `@escaping @Sendable (String) -> Double`. Closure literals passed inline keep working as long as they only capture `Sendable` values (in Swift 5 language mode, violations are warnings rather than errors); transformations stored in a property must be declared `@Sendable`, for example `let transformation: @Sendable (String) -> Double = { ... }`.
 * `MathExpression.init(_:transformation:)` now throws `MathExpression.ValidationError` instead of `any Error`. Existing code keeps compiling: `try?`, `try!`, generic `catch` clauses and untyped callers work as before, and `catch let error as MathExpression.ValidationError` only produces an "'as' test is always true" warning (drop the cast to silence it).
