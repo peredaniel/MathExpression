@@ -3,6 +3,7 @@
 import Foundation
 import MathExpression
 import Observation
+import SwiftUI
 
 @MainActor
 @Observable
@@ -11,7 +12,8 @@ final class EvaluatorViewModel {
         /// Nothing typed yet.
         case none
         case result(String)
-        case invalid(String)
+        /// The error message, and the expression with the part that causes it highlighted.
+        case invalid(message: String, expression: AttributedString)
     }
 
     var expression: String = "" {
@@ -37,7 +39,15 @@ final class EvaluatorViewModel {
             let mathExpression = try MathExpression(expression, transformation: transformation.function)
             outcome = .result(Formatter.mathExpression.string(from: NSNumber(value: mathExpression.evaluate())) ?? "")
         } catch {
-            outcome = .invalid(error.message)
+            outcome = .invalid(message: error.message, expression: highlighting(error.range, in: expression))
         }
+    }
+
+    private func highlighting(_ range: Range<String.Index>, in expression: String) -> AttributedString {
+        var problem = AttributedString(expression[range])
+        problem.foregroundColor = .red
+        problem.backgroundColor = .red.opacity(0.15)
+        problem.inlinePresentationIntent = .stronglyEmphasized
+        return AttributedString(expression[..<range.lowerBound]) + problem + AttributedString(expression[range.upperBound...])
     }
 }

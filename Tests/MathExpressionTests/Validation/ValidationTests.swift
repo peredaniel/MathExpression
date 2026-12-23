@@ -7,7 +7,7 @@ import Testing
 
 private typealias Invalid = Formula.ValidationTests.Invalid
 private typealias Valid = Formula.ValidationTests.Valid
-typealias ValidationError = MathExpression.ValidationError
+typealias Reason = MathExpression.ValidationError.Reason
 
 struct ValidationTests {
     // Swift Testing creates a new suite instance per test (and per argument), so every case gets fresh operands.
@@ -30,15 +30,15 @@ struct ValidationTests {
     // MARK: - Invalid formulae
 
     @Test func emptyExpressionThrows() {
-        #expect(throws: ValidationError.emptyExpression) { try MathExpression("") }
+        #expect(validationError("")?.reason == .emptyExpression)
     }
 
     @Test(arguments: [
-        (Invalid.unevenBracketNumber, ValidationError.unevenOpeningClosingBracketNumber),
-        (Invalid.misplacedBrackets, ValidationError.misplacedBrackets)
+        (Invalid.unevenBracketNumber, Reason.unevenOpeningClosingBracketNumber),
+        (Invalid.misplacedBrackets, Reason.misplacedBrackets)
     ])
-    func malformedBracketsThrow(template: String, expectedError: ValidationError) {
-        #expect(throws: expectedError) { try MathExpression(formula(template)) }
+    func malformedBracketsThrow(template: String, expectedReason: Reason) {
+        #expect(validationError(formula(template))?.reason == expectedReason)
     }
 
     @Test(arguments: [
@@ -52,7 +52,7 @@ struct ValidationTests {
         (Invalid.endsWithDivision, "/")
     ])
     func endingWithOperatorThrows(template: String, mathOperator: String) {
-        #expect(throws: ValidationError.endsWithOperator(mathOperator)) { try MathExpression(formula(template)) }
+        #expect(validationError(formula(template))?.reason == .endsWithOperator(mathOperator))
     }
 
     @Test(arguments: [
@@ -62,9 +62,7 @@ struct ValidationTests {
         (Invalid.startsWithDivision, "/")
     ])
     func startingWithMultiplicativeOperatorThrows(template: String, mathOperator: String) {
-        #expect(throws: ValidationError.startsWithNonSumOrSubtractionOperator(mathOperator)) {
-            try MathExpression(formula(template))
-        }
+        #expect(validationError(formula(template))?.reason == .startsWithNonSumOrSubtractionOperator(mathOperator))
     }
 
     @Test(arguments: [
@@ -78,7 +76,7 @@ struct ValidationTests {
         (Invalid.subtractionFollowedByDivision, "-/")
     ])
     func invalidConsecutiveOperatorsThrow(template: String, operators: String) {
-        #expect(throws: ValidationError.invalidConsecutiveOperators(operators)) { try MathExpression(formula(template)) }
+        #expect(validationError(formula(template))?.reason == .invalidConsecutiveOperators(operators))
     }
 
     @Test(arguments: [
@@ -87,22 +85,22 @@ struct ValidationTests {
         (Invalid.adjacentBrackets, ")(")
     ])
     func implicitMultiplicationThrows(template: String, offendingPair: String) {
-        #expect(throws: ValidationError.missingOperator(offendingPair)) { try MathExpression(formula(template)) }
+        #expect(validationError(formula(template))?.reason == .missingOperator(offendingPair))
     }
 
     /// Compiles only while `MathExpression.init` uses typed throws: `error` is a `ValidationError`, so the
-    /// `switch` is exhaustive without a cast.
+    /// `switch` over its reason is exhaustive without a cast.
     @Test func initializerThrowsTypedValidationError() {
         do {
             _ = try MathExpression(formula(Invalid.numberBeforeOpeningBracket))
             Issue.record("Expected a validation error")
         } catch {
-            switch error {
+            switch error.reason {
             case .missingOperator(let offendingPair):
                 #expect(offendingPair == "2(")
             case .emptyExpression, .misplacedBrackets, .unevenOpeningClosingBracketNumber,
                  .invalidConsecutiveOperators, .startsWithNonSumOrSubtractionOperator, .endsWithOperator:
-                Issue.record("Unexpected validation error: \(error)")
+                Issue.record("Unexpected validation error: \(error.reason)")
             }
         }
     }

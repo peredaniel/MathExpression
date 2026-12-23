@@ -78,9 +78,14 @@ struct EvaluatorView: View {
                 .textSelection(.enabled)
                 .contentTransition(.numericText())
                 .accessibilityLabel("Result: \(value)")
-        case .invalid(let message):
-            Label(message, systemImage: "exclamationmark.triangle.fill")
-                .foregroundStyle(.red)
+        case .invalid(let message, let expression):
+            VStack(alignment: .leading, spacing: 8) {
+                Text(expression)
+                    .font(.body.monospaced())
+                    .accessibilityHidden(true)
+                Label(message, systemImage: "exclamationmark.triangle.fill")
+                    .foregroundStyle(.red)
+            }
         }
     }
 }

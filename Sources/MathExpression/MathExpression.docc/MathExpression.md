@@ -14,7 +14,7 @@ expression.evaluate() // 63
 ```
 
 The initializer validates the expression and throws a ``MathExpression/ValidationError`` if it can't be evaluated.
-It uses typed throws, so you can switch over every case without casting.
+The error says why, with a message for users, and where, as a range of the input you can highlight.
 
 Operands that aren't numbers, such as `price` or `5!`, are evaluated by a *transformation*: a closure you pass to the
 initializer that turns each operand into a `Double`:
@@ -28,7 +28,7 @@ order.evaluate() // 6.8
 An expression is parsed once, when you create it. Calling ``MathExpression/evaluate()`` again runs the parsed form
 without reading the string, and calls the transformation again, so its values can change between evaluations.
 
-`MathExpression` is `Sendable`, works on every Apple platform, and doesn't depend on Foundation.
+`MathExpression` is `Sendable` and works on every Apple platform and on Linux.
 
 ## Topics
 

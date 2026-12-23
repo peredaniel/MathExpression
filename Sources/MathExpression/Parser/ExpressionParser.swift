@@ -17,18 +17,32 @@
 struct ExpressionParser {
     typealias ValidationError = MathExpression.ValidationError
 
+    private let input: String
+    /// The input without whitespace.
     private let characters: [Character]
+    /// Where each of `characters` is in `input`, to report errors against the original string.
+    private let positions: [String.Index]
     private var index = 0
     private var program = Program()
     private var frames = [Frame()]
 
     private init(_ string: String) {
-        characters = Array(string.filter { !$0.isWhitespace })
+        input = string
+        var characters: [Character] = []
+        var positions: [String.Index] = []
+        for position in string.indices where !string[position].isWhitespace {
+            characters.append(string[position])
+            positions.append(position)
+        }
+        self.characters = characters
+        self.positions = positions
     }
 
     static func parse(_ string: String) throws(MathExpression.ValidationError) -> Program {
         var parser = ExpressionParser(string)
-        guard !parser.characters.isEmpty else { throw .emptyExpression }
+        guard !parser.characters.isEmpty else {
+            throw ValidationError(reason: .emptyExpression, range: string.startIndex..<string.endIndex)
+        }
         try parser.validateBrackets()
         try parser.compile()
         return parser.program
@@ -54,26 +68,31 @@ private struct Frame {
 private extension ExpressionParser {
     /// Checks that every bracket has a partner before parsing, so the parser can rely on it.
     func validateBrackets() throws(ValidationError) {
-        var depth = 0
-        var hasUnmatchedClosing = false
-        for character in characters {
+        var unmatchedOpenings: [Int] = []
+        var firstUnmatchedClosing: Int?
+        for (offset, character) in characters.enumerated() {
             if character == "(" {
-                depth += 1
+                unmatchedOpenings.append(offset)
             } else if character == ")" {
-                if depth == 0 {
-                    hasUnmatchedClosing = true
+                if unmatchedOpenings.isEmpty {
+                    firstUnmatchedClosing = firstUnmatchedClosing ?? offset
                 } else {
-                    depth -= 1
+                    unmatchedOpenings.removeLast()
                 }
             }
         }
 
-        if hasUnmatchedClosing, depth > 0 {
-            throw .misplacedBrackets
+        if let closing = firstUnmatchedClosing {
+            throw error(unmatchedOpenings.isEmpty ? .unevenOpeningClosingBracketNumber : .misplacedBrackets, at: closing)
         }
-        if hasUnmatchedClosing || depth > 0 {
-            throw .unevenOpeningClosingBracketNumber
+        if let opening = unmatchedOpenings.first {
+            throw error(.unevenOpeningClosingBracketNumber, at: opening)
         }
+    }
+
+    /// An error spanning `characters[first...last]`, as a range of `input`.
+    func error(_ reason: ValidationError.Reason, at first: Int, through last: Int? = nil) -> ValidationError {
+        ValidationError(reason: reason, range: positions[first]..<input.index(after: positions[last ?? first]))
     }
 }
 
@@ -110,10 +129,8 @@ private extension ExpressionParser {
                 frames[frames.count - 1].pendingMultiplicative = next == "*" ? .multiply : .divide
                 try startFactor(after: next)
             default:
+                try validateNoImplicitMultiplication(before: next)
                 let word = scanWord()
-                if let first = word.first {
-                    try validateNoImplicitMultiplication(before: first)
-                }
                 frames[frames.count - 1].parts.append(.text(word))
                 frames[frames.count - 1].lastCharacter = word.last
             }
@@ -125,20 +142,27 @@ private extension ExpressionParser {
     /// operator just consumed, or `nil` at the start of an expression or a parenthesized part.
     mutating func startFactor(after previousOperator: Character?) throws(ValidationError) {
         var lastOperator = previousOperator
+        var lastOperatorOffset = previousOperator == nil ? nil : index - 1
         var isNegated = false
         while let sign = current, sign == "+" || sign == "-" {
             if sign == "-" { isNegated.toggle() }
             lastOperator = sign
+            lastOperatorOffset = index
             index += 1
         }
 
         guard let next = current, next != ")" else {
-            if let lastOperator { throw .endsWithOperator(String(lastOperator)) }
-            throw .emptyExpression
+            if let lastOperator, let lastOperatorOffset {
+                throw error(.endsWithOperator(String(lastOperator)), at: lastOperatorOffset)
+            }
+            // Only an empty pair of parentheses gets here: the opening bracket was just consumed.
+            throw error(.emptyExpression, at: index - 1, through: index)
         }
         if next == "*" || next == "/" {
-            if let lastOperator { throw .invalidConsecutiveOperators(String([lastOperator, next])) }
-            throw .startsWithNonSumOrSubtractionOperator(String(next))
+            if let lastOperator, let lastOperatorOffset {
+                throw error(.invalidConsecutiveOperators(String([lastOperator, next])), at: lastOperatorOffset, through: index)
+            }
+            throw error(.startsWithNonSumOrSubtractionOperator(String(next)), at: index)
         }
 
         frames[frames.count - 1].isNegated = isNegated
@@ -195,11 +219,10 @@ private extension ExpressionParser {
     /// allowed next to a bracket, because a transformation may give it a meaning, as in `2^(1 + 2)`.
     func validateNoImplicitMultiplication(before next: Character) throws(ValidationError) {
         guard let previous = frames[frames.count - 1].lastCharacter else { return }
-        if next == "(", previous == ")" || Self.touchesBracket(previous) {
-            throw .missingOperator(String([previous, next]))
-        }
-        if previous == ")", Self.touchesBracket(next) {
-            throw .missingOperator(String([previous, next]))
+        let touches = next == "(" ? previous == ")" || Self.touchesBracket(previous)
+            : previous == ")" && Self.touchesBracket(next)
+        if touches {
+            throw error(.missingOperator(String([previous, next])), at: index - 1, through: index)
         }
     }
 
