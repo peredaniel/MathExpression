@@ -1,6 +1,7 @@
 # MathExpression
 
 [![CI](https://github.com/peredaniel/MathExpression/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/peredaniel/MathExpression/actions/workflows/ci.yml)
+[![Coverage Status](https://coveralls.io/repos/github/peredaniel/MathExpression/badge.svg?branch=master)](https://coveralls.io/github/peredaniel/MathExpression?branch=master)
 [![Swift Package Manager compatible](https://img.shields.io/badge/SPM-compatible-4BC51D.svg?style=flat)](https://swift.org/package-manager/)
 [![Platforms](https://img.shields.io/badge/platforms-iOS%20%7C%20macOS%20%7C%20tvOS%20%7C%20watchOS%20%7C%20visionOS-lightgrey.svg?style=flat)](#requirements)
 [![Language: Swift 6](https://img.shields.io/badge/Swift-6-orange.svg)](https://swift.org/)
