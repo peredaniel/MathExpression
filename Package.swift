@@ -1,15 +1,29 @@
-// swift-tools-version:5.0
+// swift-tools-version:6.0
 import PackageDescription
 
 let package = Package(
     name: "MathExpression",
     platforms: [
-        .macOS(.v10_14), .iOS(.v12), .tvOS(.v12)
+        .iOS(.v15),
+        .macOS(.v12),
+        .tvOS(.v15),
+        .watchOS(.v9),
+        .visionOS(.v1)
     ],
     products: [
-        .library(name: "MathExpression", targets: ["MathExpression"]),
+        .library(name: "MathExpression", targets: ["MathExpression"])
     ],
     targets: [
-        .target(name: "MathExpression", path: "MathExpression/Source"),
-    ]
+        .target(name: "MathExpression"),
+        .target(
+            name: "MathExpressionTestHelpers",
+            dependencies: ["MathExpression"],
+            path: "Tests/MathExpressionTestHelpers"
+        ),
+        .testTarget(
+            name: "MathExpressionTests",
+            dependencies: ["MathExpression", "MathExpressionTestHelpers"]
+        )
+    ],
+    swiftLanguageModes: [.v6]
 )

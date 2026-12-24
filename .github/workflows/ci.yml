@@ -1,0 +1,119 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test-macos:
+    name: Test (macOS)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+      - name: Run tests
+        run: swift test --enable-code-coverage
+      - name: Report coverage
+        run: |
+          python3 - "$(swift test --show-codecov-path)" <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json, sys
+          report = json.load(open(sys.argv[1]))
+          files = [f for f in report["data"][0]["files"] if "/Sources/" in f["filename"]]
+          covered = sum(f["summary"]["lines"]["covered"] for f in files)
+          total = sum(f["summary"]["lines"]["count"] for f in files)
+          print("### Line coverage\n\n| File | Coverage |\n|:--|--:|")
+          for f in sorted(files, key=lambda f: f["filename"]):
+              print(f"| {f['filename'].split('/Sources/')[1]} | {f['summary']['lines']['percent']:.1f}% |")
+          print(f"| **Total** | **{100 * covered / total:.1f}%** |")
+          PY
+
+  test-linux:
+    name: Test (Linux, Swift ${{ matrix.swift }})
+    runs-on: ubuntu-latest
+    container: swift:${{ matrix.swift }}
+    strategy:
+      fail-fast: false
+      matrix:
+        # The oldest Swift version Package.swift supports, and the newest release.
+        swift: ["6.0", "latest"]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Show Swift version
+        run: swift --version
+      - name: Run tests
+        run: swift test
+
+  test-ios:
+    name: Test (iOS Simulator)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+      - name: Pick a simulator
+        id: simulator
+        run: |
+          udid=$(xcrun simctl list devices available --json | python3 -c '
+          import json, sys
+          devices = json.load(sys.stdin)["devices"]
+          runtime = sorted(k for k in devices if ".iOS-" in k)[-1]
+          print(next(d["udid"] for d in devices[runtime] if "iPhone" in d["name"]))')
+          echo "udid=$udid" >> "$GITHUB_OUTPUT"
+      - name: Run tests
+        run: xcodebuild test -scheme MathExpression -destination "id=${{ steps.simulator.outputs.udid }}"
+
+  build-platforms:
+    name: Build (${{ matrix.platform }})
+    runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [tvOS, watchOS, visionOS]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+      - name: Build library
+        run: xcodebuild build -scheme MathExpression -destination "generic/platform=${{ matrix.platform }}"
+
+  build-example:
+    name: Build example app
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+      - name: Build
+        working-directory: Example
+        run: |
+          xcodebuild build \
+            -project MathExpressionExample.xcodeproj \
+            -scheme MathExpressionExample \
+            -destination "generic/platform=iOS Simulator" \
+            CODE_SIGNING_ALLOWED=NO
+
+  build-docs:
+    name: Build documentation
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+      - name: Build documentation
+        run: |
+          xcodebuild docbuild \
+            -scheme MathExpression \
+            -destination "generic/platform=macOS" \
+            OTHER_DOCC_FLAGS="--warnings-as-errors"

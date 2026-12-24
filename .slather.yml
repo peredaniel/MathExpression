@@ -1,8 +1,0 @@
-coverage_service: coveralls
-xcodeproj: MathExpression.xcodeproj
-scheme: MathExpression-iOS
-source_directory: MathExpression/*
-ignore:
-  - MathExpressionPerformanceTests/*
-  - MathExpressionTestHelpers/*
-  - MathExpressionTests/*
