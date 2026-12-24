@@ -36,12 +36,17 @@ jobs:
           PY
       - name: Export coverage as LCOV
         run: |
+          set -o pipefail
           bin=$(swift build --show-bin-path)
+          # The bundle's name depends on the toolchain, so look it up instead of hard-coding it.
+          bundle=$(find "$bin" -maxdepth 1 -name '*.xctest' | head -n 1)
+          test -n "$bundle" || { echo "No test bundle in $bin"; ls "$bin"; exit 1; }
           xcrun llvm-cov export -format=lcov \
-            -instr-profile "$bin/codecov/default.profdata" \
-            "$bin/MathExpressionTests.xctest/Contents/MacOS/MathExpressionTests" \
+            -instr-profile "$(dirname "$(swift test --show-codecov-path)")/default.profdata" \
+            "$bundle/Contents/MacOS/$(basename "$bundle" .xctest)" \
             -ignore-filename-regex='(\.build|Tests)/' \
             | sed "s|^SF:$PWD/|SF:|" > coverage.lcov
+          grep -q '^SF:Sources/' coverage.lcov || { echo "The LCOV report has no source files"; exit 1; }
       - name: Upload coverage to Coveralls
         uses: coverallsapp/github-action@v2
         with:
